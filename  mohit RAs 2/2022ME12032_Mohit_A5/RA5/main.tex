@@ -1,0 +1,350 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% HYPERREF FIXES
+% -------------------------------------------------------------------------
+\hypersetup{pdfencoding=unicode}
+\pdfstringdefDisableCommands{%
+  \def\\{}%        Ignore line breaks in metadata
+  \def\vspace#1{}% Ignore vertical space in metadata
+  \def\textbf#1{#1}% Strip bold formatting in metadata
+  \def\hspace#1{}% Ignore horizontal space
+}
+
+% -------------------------------------------------------------------------
+% ROBUST IMAGE LOADING (Fixed Underscore Bug)
+% -------------------------------------------------------------------------
+\newcommand{\safeincludegraphics}[2][]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \begin{center}
+      % \detokenize prevents underscores in filenames from causing math errors
+      \fbox{\parbox[c][0.5\textheight][c]{0.8\linewidth}{\centering \small Image not found: \texttt{\detokenize{#2}}\\ \scriptsize Check filenames in Overleaf}}%
+    \end{center}%
+  }%
+}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+% Safe logo loading for footer
+\logo{\vspace*{-0.02\paperheight}\hspace*{0.35\paperwidth}%
+  \IfFileExists{IITD_logo.png}{%
+    \includegraphics[height=0.5cm]{IITD_logo.png}%
+  }{%
+    % Placeholder if logo missing
+    \fbox{\tiny IITD Logo}%
+  }%
+}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 5]{Reading Assignment 5: Sections 5.1 \& 5.2}
+\subtitle{Structural Balance and Balanced Networks}
+
+\author[Vikash Meena]{
+    \textbf{Submitted by:} Vikash Meena (2022ME22126) \\
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam
+}
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models in Public Systems
+}
+\date{February 15, 2026}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{3cm}(0.5cm,-6.0cm)
+        % Safe loading for Title Page Logo
+        \IfFileExists{IITD_logo.png}{%
+            \includegraphics[width=2.5cm]{IITD_logo.png}%
+        }{%
+            \fbox{\parbox[c][2cm][c]{2.5cm}{\centering \tiny Logo missing\\ \texttt{image\_097468.png}}}%
+        }%
+    \end{textblock*}
+    \begin{textblock*}{8cm}(5.0cm,-8.2cm)
+        \large \color{iitdred}{$\Bigr\rvert$ \hspace{0.15cm} \textbf{Assignment 5}} 
+    \end{textblock*}
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Introduction to Structural Balance
+% -------------------------------------------------------------------------
+\begin{frame}{Structural Balance}
+    \begin{block}{Basic Model}
+        \begin{itemize}
+            \item We consider a social network where everyone knows everyone else (a \textbf{complete graph} or clique).
+            \item Each edge is labeled either:
+            \begin{itemize}
+                \item \textbf{+} (Friends)
+                \item \textbf{-} (Enemies)
+            \end{itemize}
+            \item This assumes no indifference; every pair is either friends or enemies.
+        \end{itemize}
+    \end{block}
+
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This model is best suited for small, tightly knit groups like a classroom, a sports team, or international relations between countries, where mutual awareness is high.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: The Psychology of Triads
+% -------------------------------------------------------------------------
+\begin{frame}{Analyzing Triads (Heider's Theory)}
+    Structural balance theory \cite{heider1946attitudes} suggests that certain configurations of 3 people (triangles) are socially plausible ("balanced") while others induce stress ("unbalanced").
+    
+    \vspace{0.2cm}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{enumerate}
+                \item \textbf{(a) Three +s:} Mutual friends. \textbf{(Balanced)}
+                \item \textbf{(c) One + and Two -s:} Two friends with a mutual enemy. "The enemy of my friend is my enemy." \textbf{(Balanced)}
+                \item \textbf{(b) Two +s and One -:} Two friends (A-B, A-C) who hate each other (B-C). This creates stress for A. \textbf{(Unbalanced)}
+                \item \textbf{(d) Three -s:} Mutual enemies. Often unstable because two may team up against the third. \textbf{(Unbalanced)}
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth]{Figure_5.1.png}
+            \captionof{figure}{Balanced (a, c) and Unbalanced (b, d) triangles.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: Defining Balanced Networks
+% -------------------------------------------------------------------------
+\begin{frame}{Structural Balance Property}
+    \begin{block}{Definition}
+        A labeled complete graph is \textbf{balanced} if \textit{every} one of its triangles is balanced.
+    \end{block}
+
+    \begin{itemize}
+        \item \textbf{Rule:} For every set of three nodes, either all three edges are labeled +, or exactly one is labeled +.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Balanced:}
+            All triangles (ABC, ABD, etc.) satisfy the rule.
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Not Balanced:}
+            Triangle ABC has two + edges (A-B, A-C) and one - edge (B-C).
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.2cm}
+    \centering
+    \safeincludegraphics[width=0.7\textwidth]{Figure_5.2.png}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Characterizing Balanced Networks
+% -------------------------------------------------------------------------
+\begin{frame}{What does a Balanced Network look like?}
+    \begin{itemize}
+        \item \textbf{Scenario 1:} Everyone likes each other (All +). This is trivially balanced.
+        \item \textbf{Scenario 2:} The world consists of two groups of mutual friends with complete antagonism between the groups \cite{cartwright1956structural}.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item \textbf{Set X:} Everyone is friends with everyone in X.
+                \item \textbf{Set Y:} Everyone is friends with everyone in Y.
+                \item \textbf{Between X and Y:} Every edge is negative (-).
+            \end{itemize}
+            You can verify this structure is balanced:
+            \begin{itemize}
+                \item Triangle inside X or Y: (+++)
+                \item Triangle spanning groups (2 in X, 1 in Y): (+--)
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth]{Figure_5.3.png}
+            \captionof{figure}{Schematic of a balanced network.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: The Balance Theorem
+% -------------------------------------------------------------------------
+\begin{frame}{The Balance Theorem}
+    Frank Harary (1953) proved a surprising result: These are the \textit{only} two ways to have a balanced network.
+
+    \begin{block}{The Balance Theorem }
+        If a labeled complete graph is balanced, then either:
+        \begin{enumerate}
+            \item All pairs of nodes are friends, OR
+            \item The nodes can be divided into two groups, X and Y, such that everyone within a group is friends, and everyone in X is the enemy of everyone in Y.
+        \end{enumerate}
+    \end{block}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This theorem takes a purely local property (triangles must be balanced) and derives a strong global structure (bipolarization).
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Proving the Theorem (Setup)
+% -------------------------------------------------------------------------
+\begin{frame}{Proof of the Balance Theorem}
+    We assume the graph is balanced and show it must follow the X/Y structure.
+    
+    \begin{itemize}
+        \item Pick any node \textbf{A}.
+        \item Define \textbf{Set X} as: Node A + all friends of A.
+        \item Define \textbf{Set Y} as: All enemies of A.
+    \end{itemize}
+    
+    \vspace{0.2cm}
+    To prove the theorem, we must verify three conditions:
+    \begin{enumerate}
+        \item Every two nodes in X are friends.
+        \item Every two nodes in Y are friends.
+        \item Every node in X is an enemy of every node in Y.
+    \end{enumerate}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: Proving Conditions (i) and (ii)
+% -------------------------------------------------------------------------
+\begin{frame}{Proof Steps 1 \& 2}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \textbf{Condition (i): Are two friends of A (say B, C) friends?}
+            \begin{itemize}
+                \item A-B is (+), A-C is (+).
+                \item If B-C were (-), triangle ABC would be (++-), which is unbalanced.
+                \item Since the graph is balanced, \textbf{B-C must be (+)}.
+            \end{itemize}
+
+            \vspace{0.3cm}
+            \textbf{Condition (ii): Are two enemies of A (say D, E) friends?}
+            \begin{itemize}
+                \item A-D is (-), A-E is (-).
+                \item If D-E were (-), triangle ADE would be (---), which is unbalanced.
+                \item Therefore, \textbf{D-E must be (+)}.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth]{Figure_5.4.png}
+            \captionof{figure}{Proof logic: Inferring the third edge based on balance.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 8: Proving Condition (iii)
+% -------------------------------------------------------------------------
+\begin{frame}{Proof Step 3}
+    \textbf{Condition (iii): Is a friend of A (B) an enemy of an enemy of A (D)?}
+    
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item We pick node B from Set X (Friend of A).
+                \item We pick node D from Set Y (Enemy of A).
+                \item We know A-B is (+) and A-D is (-).
+                \item If B and D were friends (+), triangle ABD would be (++-), which is unbalanced.
+                \item Therefore, \textbf{B-D must be (-)}.
+            \end{itemize}
+            
+            \vspace{0.3cm}
+            \textbf{Conclusion:} All three conditions are met. Any balanced network naturally divides into two opposing factions (or is all-positive).
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Reuse Figure_5.4.png if it illustrates this, or just text
+            \safeincludegraphics[width=\textwidth]{Figure_5.4.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{References}
+    \begin{thebibliography}{9}
+    
+        \bibitem{easley2010networks}
+        David Easley and Jon Kleinberg.
+        \newblock \textit{Networks, Crowds, and Markets: Reasoning about a Highly Connected World}.
+        \newblock Cambridge University Press, 2010.
+
+        \bibitem{heider1946attitudes}
+        Fritz Heider.
+        \newblock Attitudes and cognitive organization.
+        \newblock \textit{The Journal of Psychology}, 21(1):107--112, 1946.
+
+        \bibitem{cartwright1956structural}
+        Dorwin Cartwright and Frank Harary.
+        \newblock Structural balance: a generalization of Heider's theory.
+        \newblock \textit{Psychological Review}, 63(5):277, 1956.
+
+        \bibitem{harary1953concept}
+        Frank Harary.
+        \newblock On the notion of balance of a signed graph.
+        \newblock \textit{Michigan Mathematical Journal}, 2(2):143--146, 1953.
+
+    \end{thebibliography}
+\end{frame}
+
+\end{document}

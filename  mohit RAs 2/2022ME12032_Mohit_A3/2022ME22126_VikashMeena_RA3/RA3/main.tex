@@ -1,0 +1,305 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+\logo{\vspace*{-0.02\paperheight}\hspace*{0.35\paperwidth}\includegraphics[height=0.5cm]{IITD_logo.png}}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 3]{Reading Assignment 3: Sections 3.3 \& 3.4}
+\subtitle{Tie Strength in Large-Scale Data \& Social Media}
+
+\author[Vikash Meena]{
+  \texorpdfstring{%
+    \textbf{Submitted by:} Vikash Meena (2022ME22126)\\
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam
+  }{Vikash Meena (2022ME22126)}
+}
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models in Public Systems
+}
+\date{January 31, 2026}
+
+\hypersetup{pdfencoding=unicode}
+\pdfstringdefDisableCommands{%
+  \let\\\empty
+  \let\translate\empty
+  \let\new@ifnextchar\empty
+}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{3cm}(0.01cm,-7.6cm)
+        \includegraphics[width=2.5cm]{IITD_logo.png}
+    \end{textblock*}
+    \begin{textblock*}{8cm}(5.0cm,-8.2cm)
+        \large \color{iitdred}{$\Bigr\rvert$ \hspace{0.15cm} \textbf{Assignment 3}} 
+    \end{textblock*}
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Introduction to Large-Scale Data
+% -------------------------------------------------------------------------
+\begin{frame}{Large-Scale Data Analysis}
+    \begin{block}{Testing Predictions}
+        \begin{itemize}
+            \item The arguments connecting tie strength with structural properties make intriguing theoretical predictions.
+            \item For many years, these remained relatively untested because it was difficult to find data that reliably captured edge strengths in realistic settings.
+            \item This changed with digital communication traces ("who-talks-to-whom" data).
+        \end{itemize}
+    \end{block}
+
+    \vspace{0.3cm}
+    
+    \textbf{Note:} Digital data provides two key ingredients: the network structure (who communicates with whom) and the duration/frequency of communication (a proxy for tie strength).
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: Cell Phone Study Setup
+% -------------------------------------------------------------------------
+\begin{frame}{Study: Mobile Communication Networks}
+    Onnela et al. \cite{onnela2007structure} studied a cell phone provider covering roughly 20\% of a national population.
+    
+    \begin{itemize}
+        \item \textbf{Nodes:} Cell phone users.
+        \item \textbf{Edges:} Two nodes are joined if they made calls to each other in both directions over an 18-week period.
+        \item \textbf{Giant Component:} The network exhibited a giant component containing 84\% of individuals.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    
+    \textbf{Note:} Mutual (two-way) communication is crucial for defining a valid social link. A one-way call (e.g., telemarketing or a wrong number) does not constitute a social tie in this context.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: Generalizing Tie Strength
+% -------------------------------------------------------------------------
+\begin{frame}{Generalizing Definitions}
+    The theoretical formulations in Section 3.2 imposed sharp dichotomies (Strong vs. Weak, Bridge vs. Not Bridge). For large-scale data, we need smoother gradations.
+    
+    \begin{enumerate}
+        \item \textbf{Tie Strength:} Defined numerically as the total number of minutes spent on phone calls between two users. We can sort edges by strength (percentile).
+        \item \textbf{Local Bridges:} Since true local bridges (0 common neighbors) are rare, we define a "softened" version called Neighborhood Overlap.
+    \end{enumerate}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Neighborhood Overlap Formula
+% -------------------------------------------------------------------------
+\begin{frame}{Neighborhood Overlap}
+    We define the neighborhood overlap of an edge connecting A and B as:
+    
+    \begin{equation*}
+        \text{Overlap} = \frac{\text{number of nodes who are neighbors of both A and B}}{\text{number of nodes who are neighbors of at least one of A or B}}
+    \end{equation*}
+    *(excluding A and B themselves from the denominator)*
+    
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item If the numerator is zero, the edge is a \textbf{local bridge}.
+        \item Edges with very small neighborhood overlap can be thought of as "almost" local bridges.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This is essentially the Jaccard Similarity Coefficient applied to the neighbor sets of two nodes. It measures how much their social circles overlap.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: Empirical Results (Figure 3.7)
+% -------------------------------------------------------------------------
+\begin{frame}{Tie Strength vs. Overlap}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item Granovetter's theory predicts that neighborhood overlap should grow as tie strength grows.
+                \item Figure 3.7 confirms this: The overlap increases in a strikingly linear fashion as we move to higher percentiles of tie strength.
+                \item This aligns well with theoretical predictions: Stronger ties entail larger social overlaps.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            % Ensure file is named Figure_3.7.png
+            \includegraphics[width=\textwidth]{figure/Figure_3.7 .png}
+            \captionof{figure}{Neighborhood overlap vs. Tie strength percentile \cite{onnela2007structure}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Weak Ties and Global Structure
+% -------------------------------------------------------------------------
+\begin{frame}{Weak Ties Hold the Network Together}
+    Onnela et al. tested the global role of weak ties by deleting edges:
+    
+    \begin{enumerate}
+        \item \textbf{Deleting Strongest First:} The giant component shrank steadily and gradually.
+        \item \textbf{Deleting Weakest First:} The giant component shrank \textbf{more rapidly} and broke apart abruptly.
+    \end{enumerate}
+    
+    \vspace{0.3cm}
+   
+    \textbf{Note:} This confirms that weak ties provide the crucial connective structure holding disparate communities together. Without them, the network fragments into isolated cliques.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: Social Media Context
+% -------------------------------------------------------------------------
+\begin{frame}{Tie Strength in Social Media}
+    \begin{itemize}
+        \item As interaction moves online, people maintain large explicit lists of friends (e.g., Facebook profiles).
+        \item This contrasts with traditional networks where friendship circles were implicit and smaller \cite{killworth1990estimating}.
+        \item \textbf{Key Question:} How is social activity distributed across these links? How many correspond to strong ties vs. weak ties?
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 8: Categorizing Facebook Links
+% -------------------------------------------------------------------------
+\begin{frame}{Facebook Link Categories}
+    Marlow et al. \cite{marlow2009maintained} defined three categories of links based on usage over a one-month period:
+    
+    \begin{enumerate}
+        \item \textbf{Reciprocal Communication:} Mutual exchange of messages.
+        \item \textbf{One-way Communication:} User sent at least one message (reciprocated or not).
+        \item \textbf{Maintained Relationship:} User "followed" the friend (clicked on News Feed content or visited profile) without necessarily communicating.
+    \end{enumerate}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 9: Visualizing Network Neighborhoods (Figure 3.8)
+% -------------------------------------------------------------------------
+\begin{frame}{Visualizing Interaction Layers}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item Figure 3.8 shows a user's network filtered by interaction type.
+                \item The "All Friends" view is dense.
+                \item "Reciprocal Communication" is much sparser.
+                \item Note how certain regions (likely recent friends/coworkers) survive the filtering better than others (likely old high school friends).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.8.png
+            \includegraphics[width=0.9\textwidth]{figure/Figure_3.8.png}
+            \captionof{figure}{Four views of a user's network neighborhood \cite{marlow2009maintained}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 10: Active Network Sizes (Figure 3.9)
+% -------------------------------------------------------------------------
+\begin{frame}{Active vs. Declared Friends}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item Even for users with 500+ declared friends, the number of actual communicators is small (10-20).
+                \item Passively maintained relationships are fewer than 50.
+                \item \textbf{Passive Engagement:} News Feeds allow users to keep up with friends ("maintained relationships") without direct communication.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            % Ensure file is named Figure_3.9.png
+            \includegraphics[width=\textwidth]{figure/Figure_3.9.png}
+            \captionof{figure}{Active network size vs. Total network size \cite{marlow2009maintained}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 11: Tie Strength on Twitter (Figure 3.10)
+% -------------------------------------------------------------------------
+\begin{frame}{Tie Strength on Twitter}
+    \begin{columns}
+        \begin{column}{0.4\textwidth}
+            \begin{itemize}
+                \item Huberman et al. \cite{huberman2009social} analyzed Twitter, defining "Strong Ties" as users to whom at least two messages were directed.
+                \item Figure 3.10 shows that the number of strong ties stabilizes below 50, even for users with higher than 1,000 followees.
+                \item Strong ties require continuous investment of time, imposing a cognitive limit (Dunbar's number).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            % Ensure file is named Figure_3.10.png
+            \includegraphics[width=\textwidth]{figure/Figure_3.10.png}
+            \captionof{figure}{Strong ties vs. Number of followees on Twitter \cite{huberman2009social}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 12: Conclusion
+% -------------------------------------------------------------------------
+\begin{frame}{Conclusion}
+    \begin{block}{Summary}
+        \begin{itemize}
+            \item \textbf{Large-Scale Validation:} Mobile data confirms that stronger ties have higher neighborhood overlap and that weak ties are structural bridges.
+            \item \textbf{Online Dynamics:} Social media allows for distinct layers of interaction. While "Declared Friends" lists are huge, "Reciprocal" (Strong) networks remain small and constrained by time/effort.
+            \item \textbf{Passive Engagement:} Technology enables a "middle ground"—maintained relationships that persist without direct contact, facilitating rapid information propagation.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{References}
+    \bibliographystyle{unsrtnat}
+    \bibliography{ref}
+\end{frame}
+
+\end{document}
+
+

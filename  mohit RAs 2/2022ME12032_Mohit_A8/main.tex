@@ -1,0 +1,356 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- THEME & STYLING (Divyanshu's established style) ---
+\usetheme{CambridgeUS}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+% --- CUSTOM THEME COLORS (Midnight Blue & Gold) ---
+\definecolor{PrimaryColor}{RGB}{25, 25, 112}
+\definecolor{SecondaryColor}{RGB}{70, 70, 70}
+\definecolor{AccentColor}{RGB}{218, 165, 32}
+
+\setbeamercolor{structure}{fg=PrimaryColor}
+\setbeamercolor{palette primary}{bg=PrimaryColor, fg=white}
+\setbeamercolor{palette secondary}{bg=SecondaryColor, fg=white}
+\setbeamercolor{palette tertiary}{bg=PrimaryColor!80, fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=PrimaryColor, fg=white}
+\setbeamercolor{block body}{bg=PrimaryColor!5}
+\setbeamercolor{alerted text}{fg=AccentColor}
+
+\tikzset{
+    bpnode/.style={ellipse, draw=PrimaryColor, very thick, fill=white,
+                   inner sep=3pt, font=\small\bfseries, minimum width=1.1cm},
+    normaledge/.style={thick, draw=SecondaryColor!50},
+    boldedge/.style={ultra thick, draw=PrimaryColor},
+    vallabel/.style={font=\scriptsize, SecondaryColor}
+}
+
+\begin{document}
+
+% ============================================================
+% SLIDE 1: TITLE PAGE
+% ============================================================
+\begin{frame}
+    \centering
+    {\large \color{AccentColor} \textbf{READING ASSIGNMENT 8}} \\
+    \vspace{0.2cm}
+    {\Large \color{PrimaryColor} \textbf{Section 10.2: Valuations and Optimal Assignments}} \\
+    \hrulefill \\
+    \vspace{0.9cm}
+    {\large \textbf{Submitted by: Divyanshu Verma (2022ME21345)}} \\
+    \vspace{0.4cm}
+    {\large \textbf{Submitted to: Prof. Shauriya Shriyam}} \\
+    \vspace{0.6cm}
+    {\footnotesize Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi} \\
+    \vspace{0.3cm}
+    {\footnotesize \textbf{Course Code: MCL763 Network Models for Public Systems}} \\
+    \vspace{0.7cm}
+    {\large March 30, 2026}
+\end{frame}
+
+% ============================================================
+% SLIDE 2: LIMITATIONS OF SECTION 10.1 & THE NEW QUESTION
+% ============================================================
+\begin{frame}{Recap and the Next Step}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \textbf{What Section 10.1 gave us:}
+        \begin{itemize}
+            \item A bipartite graph model where edges encode
+            \textit{acceptable} room--student pairs.
+            \item The concept of a \textbf{perfect matching} ---
+            a feasible, conflict-free assignment.
+            \item The \textbf{Matching Theorem}: no perfect matching
+            $\Leftrightarrow$ a constricted set exists.
+        \end{itemize}
+        \vspace{0.3cm}
+        \textbf{What it could NOT answer:}
+        \begin{itemize}
+            \item Among all valid assignments, \textit{which one is best}?
+            \item How much does each student \textit{prefer} one room over another?
+            \item Can we quantify and \textit{maximize} overall satisfaction?
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \begin{alertblock}{The New Question (Section 10.2)}
+            What if individuals do not just say ``acceptable'' or ``not acceptable'',
+            but instead assign a \textbf{numerical score} to every object?
+            How do we then find the assignment that is \textbf{globally best}?
+        \end{alertblock}
+        \vspace{0.4cm}
+        \begin{block}{Answer Preview}
+            Section 10.2 introduces \textbf{valuations} to quantify preferences
+            and defines the \textbf{optimal assignment} as the one
+            that maximizes the total score across all individuals.
+        \end{block}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 3: VALUATIONS — DEFINITION WITH DIAGRAM
+% ============================================================
+\begin{frame}{Valuations: Quantifying Preferences}
+    \begin{columns}
+        \column{0.48\textwidth}
+        \begin{itemize}
+            \item Each student assigns a \textbf{numerical valuation}
+            to every room --- indicating how happy they would be with it.
+            \item Valuations can be interpreted as the
+            \textbf{maximum willingness to pay} for a given room.
+            \item Different students can have
+            \textbf{entirely different rankings} of the same rooms.
+        \end{itemize}
+        \vspace{0.3cm}
+        \textbf{Example (Fig.~10.3a):}
+        \begin{center}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            & \textbf{R1} & \textbf{R2} & \textbf{R3} \\ \midrule
+            \textbf{Xin}   & 12 & 2 & 4 \\
+            \textbf{Yoram} &  8 & 7 & 6 \\
+            \textbf{Zoe}   &  7 & 5 & 2 \\ \bottomrule
+        \end{tabular}
+        \end{center}
+        \textit{All three students rank Room 1 highest, but by very different margins.}
+
+        \column{0.50\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.82, transform shape]
+            \node[bpnode] (R1) at (0, 2.4)  {Room 1};
+            \node[bpnode] (R2) at (0, 0.8)  {Room 2};
+            \node[bpnode] (R3) at (0,-0.8)  {Room 3};
+            \node[bpnode] (Xi) at (3.8, 2.4) {Xin};
+            \node[bpnode] (Yo) at (3.8, 0.8) {Yoram};
+            \node[bpnode] (Zo) at (3.8,-0.8) {Zoe};
+
+            % Xin edges
+            \draw[normaledge] (R1) -- node[above, vallabel]{12} (Xi);
+            \draw[normaledge] (R2) -- node[vallabel, pos=0.3, above]{2}  (Xi);
+            \draw[normaledge] (R3) -- node[vallabel, pos=0.3, below]{4}  (Xi);
+            % Yoram edges
+            \draw[normaledge] (R1) -- node[vallabel, pos=0.3, above]{8}  (Yo);
+            \draw[normaledge] (R2) -- node[above, vallabel]{7} (Yo);
+            \draw[normaledge] (R3) -- node[vallabel, pos=0.3, below]{6}  (Yo);
+            % Zoe edges
+            \draw[normaledge] (R1) -- node[vallabel, pos=0.3, below]{7}  (Zo);
+            \draw[normaledge] (R2) -- node[vallabel, pos=0.3, above]{5}  (Zo);
+            \draw[normaledge] (R3) -- node[below, vallabel]{2} (Zo);
+
+            \node[font=\scriptsize, PrimaryColor] at (1.9,-1.8)
+                {Fig.~10.3(a): Valuation labels on each edge};
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 4: QUALITY OF AN ASSIGNMENT
+% ============================================================
+\begin{frame}{Defining the Quality of an Assignment}
+    \begin{itemize}
+        \item Once valuations are defined, any assignment has a measurable
+        \textbf{quality} --- a single number summarizing how good it is.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{Quality of an Assignment}
+        The \textbf{quality} of an assignment is the
+        \textbf{sum of each person's valuation} for the object they receive:
+        \[
+            \text{Quality}(M) \;=\; \sum_{i} \; v_i\!\bigl(\text{room assigned to } i\bigr)
+        \]
+    \end{block}
+    \vspace{0.3cm}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \textbf{Assignment from Fig.~10.3(b):}
+        \begin{center}
+        \renewcommand{\arraystretch}{1.2}
+        \begin{tabular}{@{}lcc@{}}
+            \toprule
+            \textbf{Student} & \textbf{Room} & \textbf{Valuation} \\ \midrule
+            Xin   & Room 1 & 12 \\
+            Yoram & Room 3 & 6  \\
+            Zoe   & Room 2 & 5  \\ \midrule
+            \multicolumn{2}{l}{\textbf{Total Quality}} & \textbf{23} \\ \bottomrule
+        \end{tabular}
+        \end{center}
+
+        \column{0.48\textwidth}
+        \begin{itemize}
+            \item This assignment achieves quality $= 12 + 6 + 5 = 23$.
+            \item Note: Yoram and Zoe do \textit{not} get their top choice
+            (Room 1), yet the total is maximized.
+            \item Giving Room 1 to Yoram or Zoe instead would
+            \textbf{lower the total quality}.
+            \item This shows why maximizing \textit{individual} preference
+            is \textit{not} the same as maximizing \textit{collective} quality.
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 5: OPTIMAL ASSIGNMENT — DEFINITION & PROPERTIES
+% ============================================================
+\begin{frame}{The Optimal Assignment}
+
+    \begin{alertblock}{Optimal Assignment}
+        An \textbf{optimal assignment} is one that achieves the
+        \textbf{maximum possible quality} among all valid assignments.
+        It is the assignment that maximizes the total happiness of the group.
+    \end{alertblock}
+
+    \vspace{0.4cm}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Three important observations:}
+        \begin{enumerate}
+            \item The optimal assignment \textbf{maximizes group welfare},
+            not any single person's welfare.
+            \item It does \textit{not} necessarily give everyone
+            their \textbf{first choice} --- conflicts are resolved
+            by choosing the allocation that loses the least overall.
+            \item The optimal assignment is a
+            \textbf{natural generalization} of a perfect matching
+            (Section 10.1 is a special case --- see next slide).
+        \end{enumerate}
+
+        \column{0.48\textwidth}
+        \textbf{Comparing two assignments:}
+        \begin{center}
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{@{}lcc@{}}
+            \toprule
+            \textbf{Assignment} & \textbf{Rooms} & \textbf{Quality} \\ \midrule
+            Option A & Xin$\to$R1, Yo$\to$R2, Zo$\to$R3 & $12+7+2=21$ \\
+            Option B & Xin$\to$R1, Yo$\to$R3, Zo$\to$R2 & $12+6+5=23$ \\
+            Option C & Xin$\to$R2, Yo$\to$R1, Zo$\to$R3 & $2+8+2=12$  \\
+            \midrule
+            \multicolumn{2}{l}{\textbf{Optimal}} & \textbf{Option B = 23} \\
+            \bottomrule
+        \end{tabular}
+        \end{center}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 6: PERFECT MATCHING AS A SPECIAL CASE
+% ============================================================
+\begin{frame}{Perfect Matching as a Special Case of Optimal Assignment}
+    \begin{columns}
+        \column{0.52\textwidth}
+        \begin{itemize}
+            \item The optimal assignment problem
+            \textbf{contains Section 10.1's perfect matching} as a special case.
+            \item \textbf{Translation:} Given any bipartite preference graph,
+            assign valuations:
+            \[
+            v_i(r) = \begin{cases} 1 & \text{if room } r
+            \text{ is on student } i\text{'s list} \\
+            0 & \text{otherwise} \end{cases}
+            \]
+            \item Now: a \textbf{perfect matching exists}
+            $\Longleftrightarrow$ the optimal assignment
+            achieves quality $= n$ (number of students).
+            \item If the optimal quality is $< n$, at least one student
+            must be assigned an unacceptable room ---
+            confirming no perfect matching exists.
+        \end{itemize}
+
+        \column{0.46\textwidth}
+        \centering
+        \fbox{%
+            \includegraphics[width=\linewidth, height=5.2cm, keepaspectratio]%
+            {ss.png}%
+        }\\[0.15cm]
+        {\scriptsize \textit{Fig.~10.4: (a) A bipartite graph for perfect matching.
+        (b) Translating to 0/1 valuations --- optimal quality = 3
+        would confirm a perfect matching exists.}}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 7: THE CHALLENGE OF FINDING THE OPTIMAL ASSIGNMENT
+% ============================================================
+\begin{frame}{The Challenge: How to Find the Optimal Assignment?}
+    \begin{itemize}
+        \item Defining the optimal assignment is straightforward ---
+        but \textbf{efficiently finding it} for arbitrary valuations is not.
+        \item A brute-force search over all $n!$ possible assignments
+        is \textbf{computationally infeasible} for large $n$.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{Example: Why Greedy Fails}
+        \begin{itemize}
+            \item A greedy strategy might assign the
+            highest-valued student--room pair first, then the next, etc.
+            \item But this can produce \textbf{suboptimal outcomes}:
+            assigning Xin to Room 1 (value 12) and then Yoram to
+            Room 2 (value 7) and Zoe to Room 3 (value 2) gives $21$ ---
+            less than the optimal $23$.
+            \item The \textit{locally best} choice at each step does
+            not always yield the \textit{globally best} assignment.
+        \end{itemize}
+    \end{block}
+    \vspace{0.2cm}
+    \begin{alertblock}{The Solution Strategy (Sections 10.3 \& 10.4)}
+        Embed the problem in a \textbf{market model}: introduce prices,
+        allow individuals to pick their best value-for-price option,
+        and show that \textbf{market-clearing prices} always identify
+        the optimal assignment.
+    \end{alertblock}
+\end{frame}
+
+% ============================================================
+% SLIDE 8: SUMMARY
+% ============================================================
+\begin{frame}{Summary of Section 10.2}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{block}{Core Concepts}
+            \begin{itemize}
+                \item \textbf{Valuations:} Numerical scores each person
+                assigns to each object, replacing binary accept/reject preferences.
+                \item \textbf{Quality:} Sum of all individuals'
+                valuations for their assigned object ---
+                measures how good an assignment is for the group.
+                \item \textbf{Optimal assignment:} The valid assignment
+                that maximizes total quality.
+                \item \textbf{Generalization:} 0/1 valuations reduce
+                optimal assignment to the perfect matching problem.
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{block}{Key Insight}
+            \centering
+            \vspace{0.2cm}
+            \textbf{Section 10.1} \\ (Binary preferences) \\
+            \vspace{0.1cm}
+            $\subset$ \\
+            \vspace{0.1cm}
+            \textbf{Section 10.2} \\ (Numerical valuations) \\
+            \vspace{0.1cm}
+            $\subset$ \\
+            \vspace{0.1cm}
+            \textbf{Sections 10.3--10.4} \\ (Market prices \& equilibrium)
+            \vspace{0.2cm}
+        \end{block}
+        \vspace{0.2cm}
+        \textit{Each section strictly enriches the previous model,
+        building toward a full market theory with prices,
+        buyers, and sellers.}
+    \end{columns}
+\end{frame}
+
+\end{document}

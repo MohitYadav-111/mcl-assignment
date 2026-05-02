@@ -1,0 +1,315 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- THEME & STYLING (Divyanshu's established style) ---
+\usetheme{CambridgeUS}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shadows}
+
+% --- CUSTOM THEME COLORS (Midnight Blue & Gold — Divyanshu's palette) ---
+\definecolor{PrimaryColor}{RGB}{25, 25, 112}
+\definecolor{SecondaryColor}{RGB}{70, 70, 70}
+\definecolor{AccentColor}{RGB}{218, 165, 32}
+
+\setbeamercolor{structure}{fg=PrimaryColor}
+\setbeamercolor{palette primary}{bg=PrimaryColor, fg=white}
+\setbeamercolor{palette secondary}{bg=SecondaryColor, fg=white}
+\setbeamercolor{palette tertiary}{bg=PrimaryColor!80, fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=PrimaryColor, fg=white}
+\setbeamercolor{block body}{bg=PrimaryColor!5}
+\setbeamercolor{alerted text}{fg=AccentColor}
+
+\tikzset{
+    bpnode/.style={ellipse, draw=PrimaryColor, very thick, fill=white,
+                   inner sep=3pt, font=\small\bfseries, minimum width=1.1cm},
+    bpedge/.style={thick, draw=SecondaryColor!60},
+    matchedge/.style={ultra thick, draw=PrimaryColor},
+    constrictedbox/.style={draw=red!70!black, very thick, rounded corners=5pt,
+                            fill=red!5}
+}
+
+\begin{document}
+
+% ============================================================
+% SLIDE 1: TITLE PAGE
+% ============================================================
+\begin{frame}
+    \centering
+    {\large \color{AccentColor} \textbf{READING ASSIGNMENT 7}} \\
+    \vspace{0.2cm}
+    {\Large \color{PrimaryColor} \textbf{Section 10.1: Bipartite Graphs and Perfect Matchings}} \\
+    \hrulefill \\
+    \vspace{0.9cm}
+    {\large \textbf{Submitted by: Divyanshu Verma (2022ME21345)}} \\
+    \vspace{0.4cm}
+    {\large \textbf{Submitted to: Prof. Shauriya Shriyam}} \\
+    \vspace{0.6cm}
+    {\footnotesize Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi} \\
+    \vspace{0.3cm}
+    {\footnotesize \textbf{Course Code: MCL763 Network Models for Public Systems}} \\
+    \vspace{0.7cm}
+    {\large March 20, 2026}
+\end{frame}
+
+% ============================================================
+% SLIDE 2: MATCHING MARKETS — MOTIVATION
+% ============================================================
+\begin{frame}{Matching Markets: Motivation}
+    \begin{itemize}
+        \item \textbf{Matching markets} form the first class of models in Chapter 10.
+        \item They embody several basic economic principles in a clean and stylized way:
+        \begin{itemize}
+            \item People may have \textbf{different preferences} for different kinds of goods.
+            \item \textbf{Prices} can decentralize the allocation of goods to people.
+            \item Such price-based allocations can be \textbf{socially optimal}.
+        \end{itemize}
+        \item We build intuition by starting with a \textbf{preference-only model} (no prices yet) where goods are allocated purely based on stated preferences in network form.
+    \end{itemize}
+    \vfill
+    \begin{block}{Running Example: College Dormitory Room Assignment}
+        A college assigns rooms to returning students. Each student lists several acceptable rooms. Students have different preferences --- larger rooms, quieter rooms, sunnier rooms, etc. How should administrators make a fair assignment?
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 3: BIPARTITE GRAPHS
+% ============================================================
+\begin{frame}{Bipartite Graphs}
+    \begin{columns}
+        \column{0.52\textwidth}
+        \begin{itemize}
+            \item We model the room-assignment problem as a \textbf{bipartite graph}:
+            \begin{itemize}
+                \item One set of nodes = \textbf{Rooms} (left column).
+                \item Other set of nodes = \textbf{Students} (right column).
+                \item An edge connects a student to a room if the student has listed that room as \textbf{acceptable}.
+            \end{itemize}
+            \item In a bipartite graph, \textbf{all edges go between the two sides} --- no edge connects two rooms or two students.
+            \item Previously seen in Chapter 4 for affiliation networks; here applied to \textbf{assignment problems}.
+        \end{itemize}
+
+        \column{0.46\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.82, transform shape]
+            % Rooms (left)
+            \node[bpnode] (R1) at (0, 3.2)   {Room1};
+            \node[bpnode] (R2) at (0, 1.8)   {Room2};
+            \node[bpnode] (R3) at (0, 0.4)   {Room3};
+            \node[bpnode] (R4) at (0, -1.0)  {Room4};
+            \node[bpnode] (R5) at (0, -2.4)  {Room5};
+            % Students (right)
+            \node[bpnode] (V)  at (3.5, 3.2)  {Vikram};
+            \node[bpnode] (W)  at (3.5, 1.8)  {Wendy};
+            \node[bpnode] (X)  at (3.5, 0.4)  {Xin};
+            \node[bpnode] (Y)  at (3.5, -1.0) {Yoram};
+            \node[bpnode] (Z)  at (3.5, -2.4) {Zoe};
+            % Vikram: R1, R2, R3
+            \draw[bpedge] (R1) -- (V);
+            \draw[bpedge] (R2) -- (V);
+            \draw[bpedge] (R3) -- (V);
+            % Wendy: R1
+            \draw[bpedge] (R1) -- (W);
+            % Xin: R2, R3, R4
+            \draw[bpedge] (R2) -- (X);
+            \draw[bpedge] (R3) -- (X);
+            \draw[bpedge] (R4) -- (X);
+            % Yoram: R4, R5
+            \draw[bpedge] (R4) -- (Y);
+            \draw[bpedge] (R5) -- (Y);
+            % Zoe: R5
+            \draw[bpedge] (R5) -- (Z);
+            \node[font=\scriptsize, PrimaryColor] at (1.75,-3.1)
+                {Fig.~10.1(a): Bipartite preference graph};
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 4: PERFECT MATCHINGS — DEFINITION
+% ============================================================
+\begin{frame}{Perfect Matchings: Definition}
+    \begin{itemize}
+        \item The goal is to assign each student a room they find acceptable, with no two students sharing a room.
+        \item This corresponds to finding a \textbf{perfect matching} in the bipartite graph.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{alertblock}{Perfect Matching (Definition)}
+        When there are an equal number of nodes on each side of a bipartite graph, a \textbf{perfect matching} is an assignment of nodes on the left to nodes on the right such that:
+        \begin{itemize}
+            \item[(i)] Each node is connected by an edge to the node it is assigned to, \textbf{and}
+            \item[(ii)] No two nodes on the left are assigned to the same node on the right.
+        \end{itemize}
+    \end{alertblock}
+    \vspace{0.2cm}
+    \begin{block}{Equivalent Edge-based View}
+        A perfect matching is a \textbf{subset of edges} in the bipartite graph such that every node on both sides is the endpoint of \textbf{exactly one} of the chosen edges.
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 5: PERFECT MATCHING — DIAGRAM
+% ============================================================
+\begin{frame}{Perfect Matching: Example (Figure 10.1)}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{itemize}
+            \item A perfect matching exists when every student can be assigned a distinct acceptable room.
+            \item The \textbf{darkened (bold) edges} in Fig.~10.1(b) indicate one such perfect matching:
+            \begin{itemize}
+                \item Room1 $\to$ Wendy
+                \item Room2 $\to$ Vikram
+                \item Room3 $\to$ Xin
+                \item Room4 $\to$ Yoram
+                \item Room5 $\to$ Zoe
+            \end{itemize}
+            \item Every student gets exactly one acceptable room; every room is assigned to exactly one student.
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.82, transform shape]
+            \node[bpnode] (R1) at (0, 3.2)   {Room1};
+            \node[bpnode] (R2) at (0, 1.8)   {Room2};
+            \node[bpnode] (R3) at (0, 0.4)   {Room3};
+            \node[bpnode] (R4) at (0, -1.0)  {Room4};
+            \node[bpnode] (R5) at (0, -2.4)  {Room5};
+            \node[bpnode] (V)  at (3.5, 3.2)  {Vikram};
+            \node[bpnode] (W)  at (3.5, 1.8)  {Wendy};
+            \node[bpnode] (X)  at (3.5, 0.4)  {Xin};
+            \node[bpnode] (Y)  at (3.5, -1.0) {Yoram};
+            \node[bpnode] (Z)  at (3.5, -2.4) {Zoe};
+            % Non-matching edges (thin)
+            \draw[bpedge] (R1) -- (V);
+            \draw[bpedge] (R3) -- (V);
+            \draw[bpedge] (R2) -- (X);
+            \draw[bpedge] (R3) -- (X);
+            \draw[bpedge] (R4) -- (X);
+            \draw[bpedge] (R5) -- (Y);
+            % Matched edges (bold)
+            \draw[matchedge] (R1) -- (W);
+            \draw[matchedge] (R2) -- (V);
+            \draw[matchedge] (R3) -- (X);
+            \draw[matchedge] (R4) -- (Y);
+            \draw[matchedge] (R5) -- (Z);
+            \node[font=\scriptsize, PrimaryColor] at (1.75,-3.1)
+                {Fig.~10.1(b): Bold edges = perfect matching};
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 6: CONSTRICTED SETS — MOTIVATION
+% ============================================================
+\begin{frame}{When No Perfect Matching Exists: Constricted Sets}
+    \begin{itemize}
+        \item If a bipartite graph \textbf{has} a perfect matching, you can demonstrate it by showing the matched edges.
+        \item But if it \textbf{does not} have a perfect matching, how can you \textit{prove} this efficiently without exhausting all possibilities?
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{block}{Key Insight}
+        There is a clean, \textbf{compact certificate} that proves no perfect matching exists --- a \textbf{constricted set}.
+    \end{block}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Neighbor set} $N(S)$: For any set of nodes $S$ on the left, $N(S)$ is the collection of \textit{all} nodes on the right that are connected to at least one node in $S$.
+        \item A set $S$ on the left is \textbf{constricted} if:
+        \[ |S| > |N(S)| \]
+        i.e., the set $S$ contains \textbf{strictly more nodes} than its neighbor set on the right.
+    \end{itemize}
+    \vfill
+    \textit{Intuition: If $|S|$ students collectively only find $|N(S)| < |S|$ rooms acceptable, there is not enough room for everyone in $S$.}
+\end{frame}
+
+% ============================================================
+% SLIDE 7: CONSTRICTED SET — DIAGRAM (Figure 10.2)
+% ============================================================
+\begin{frame}{Constricted Set: Example (Figure 10.2)}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{itemize}
+            \item Consider the bipartite graph in Fig.~10.2(a) --- no perfect matching exists.
+            \item The set $S = \{\text{Vikram, Wendy, Xin}\}$ is a \textbf{constricted set}:
+            \begin{itemize}
+                \item $|S| = 3$ students.
+                \item Their collective acceptable rooms: only Room1, Room2, Room3.
+                \item $|N(S)| = 2$ (only Room1 and Room2 are reachable).
+                \item Since $3 > 2$, $S$ is constricted.
+            \end{itemize}
+            \item With 3 students competing for only 2 rooms, \textbf{no valid assignment} can include all three.
+            \item This constricted set is circled in Fig.~10.2(b).
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \centering
+        % PLACEHOLDER for Figure 10.2
+        \fbox{%
+            \includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]%
+            {ss.png}%
+        }\\[0.15cm]
+        {\scriptsize \textit{Fig. 10.2: (a) A bipartite graph with no perfect matching. (b) The constricted set \{Vikram, Wendy, Xin\} circled --- only 2 acceptable rooms between them.}}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 8: THE MATCHING THEOREM
+% ============================================================
+\begin{frame}{The Matching Theorem (König 1931; Hall 1935)}
+    \begin{itemize}
+        \item A constricted set is clearly an \textbf{obstacle} to a perfect matching --- but is it the \textit{only} kind of obstacle?
+        \item One might expect many complicated reasons why a perfect matching might fail to exist. The Matching Theorem says otherwise:
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{alertblock}{Matching Theorem}
+        If a bipartite graph (with equal numbers of nodes on the left and right) has \textbf{no perfect matching}, then it must contain a \textbf{constricted set}.
+    \end{alertblock}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item Independently discovered by \textbf{Denes König (1931)} and \textbf{Phillip Hall (1935)}.
+        \item Constricted sets are the \textit{only} obstacle to perfect matchings --- no other reason can block one.
+        \item The proof of this theorem is elegant and is given in Section 10.6.
+    \end{itemize}
+    \vfill
+    \textit{Significance: This gives administrators a clean explanation tool regardless of outcome --- either present the perfect matching, or exhibit the constricted set proving it is impossible.}
+\end{frame}
+
+% ============================================================
+% SLIDE 9: SUMMARY
+% ============================================================
+\begin{frame}{Summary of Section 10.1}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{block}{Key Concepts}
+            \begin{itemize}
+                \item \textbf{Bipartite graph:} Nodes split into two categories; edges only cross between them.
+                \item \textbf{Perfect matching:} A one-to-one assignment using only acceptable edges; every node matched exactly once.
+                \item \textbf{Neighbor set $N(S)$:} All right-side nodes reachable from a set $S$ on the left.
+                \item \textbf{Constricted set:} A set $S$ where $|S| > |N(S)|$ --- too many nodes competing for too few neighbors.
+            \end{itemize}
+        \end{block}
+
+        \column{0.48\textwidth}
+        \begin{block}{The Matching Theorem}
+            \centering
+            \vspace{0.2cm}
+            A bipartite graph has \textbf{no perfect matching} \\
+            $\Updownarrow$ \\
+            It contains a \textbf{constricted set}
+            \vspace{0.2cm}
+        \end{block}
+        \vspace{0.2cm}
+        \begin{itemize}
+            \item Local preference constraints (individual edge lists) can create a \textbf{global obstruction} (constricted set).
+            \item This is a powerful example of a \textit{local} property dictating a \textit{global} structural outcome --- a recurring theme in network models.
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\end{document}

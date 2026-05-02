@@ -1,0 +1,347 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+\logo{\includegraphics[height=0.8cm]{IITDlogo.png}\vspace*{-.041\paperheight}\hspace*{0.0015\paperwidth}}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 2]{Reading Assignment 2: Section 3.2}
+\subtitle{The Strength of Weak Ties}
+
+\author[Vikash Meena]{
+    \textbf{Submitted by:} Vikash Meena (2022ME22126) \\
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam
+}
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models for Public Systems
+}
+\date{January 24, 2026}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{3cm}(0.5cm,-7.6cm)
+        \includegraphics[width=2.5cm]{IITDlogo.png}
+    \end{textblock*}
+    \begin{textblock*}{8cm}(5.0cm,-8.2cm)
+        \large \color{iitdred}{$\Bigr\rvert$ \hspace{0.15cm} \textbf{Assignment 2}} 
+    \end{textblock*}
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Granovetter's Observation
+% -------------------------------------------------------------------------
+\begin{frame}{Granovetter's Observation}
+    \begin{block}{The Job Hunt Paradox}
+        \begin{itemize}
+            \item Mark Granovetter’s interview subjects reported with regularity that their best job leads came from acquaintances rather than close friends \cite{easley2010networks}.
+            \item Triadic closure turns out to be one of the crucial ideas needed to unravel what’s going on.
+        \end{itemize}
+    \end{block}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This is counter-intuitive because we assume close friends are more motivated to help us. However, close friends usually occupy the same social circle and possess the same information we already have (redundancy). Acquaintances act as bridges to new information clusters.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: Bridges and Local Bridges (Context)
+% -------------------------------------------------------------------------
+\begin{frame}{Information Access in Networks}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item Let’s start by positing that information about good jobs is relatively scarce.
+                \item Hearing about a job suggests access to a source of useful information you don’t have.
+                \item Consider node A in the figure:
+                \begin{itemize}
+                    \item A connects to a tightly-knit group (C, D, E) who all know each other (redundant information).
+                    \item A's link to B reaches into a different part of the network, offering access to things she wouldn't otherwise hear about.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.3.png
+            \includegraphics[width=\textwidth]{Figure_3.3.png}
+            \captionof{figure}{A has a distinct link to B (Figure 3.3).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: Defining Bridges
+% -------------------------------------------------------------------------
+\begin{frame}{Definition: Bridge}
+    To make the sense in which the A-B link is unusual precise, we introduce the following definition:
+
+    \begin{block}{Bridge}
+        An edge that joins two nodes A and B in a graph is called a \textbf{bridge} if deleting the edge would cause A and B to lie in two different components.
+    \end{block}
+    
+    \vspace{0.2cm}
+    In other words, this edge is literally the \textit{only} route between its endpoints.
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} In graph theory, a bridge is also known as a cut-edge. Its removal increases the number of connected components in the graph. In large social networks, true bridges are extremely rare because of the "giant component" phenomenon—there is almost always some long, circuitous alternate path.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Local Bridges
+% -------------------------------------------------------------------------
+\begin{frame}{Definition: Local Bridge}
+    \begin{itemize}
+        \item Since true bridges are rare in real social networks (due to giant components), we look for a more common structure.
+        \item We expect that in reality, there will be other, hard-to-discover, multistep paths that span worlds.
+    \end{itemize}
+
+    \begin{block}{Local Bridge}
+        An edge joining two nodes A and B in a graph is a \textbf{local bridge} if its endpoints A and B have no friends in common.
+    \end{block}
+    
+    \begin{itemize}
+        \item Deleting the edge would increase the distance between A and B to a value strictly more than 2.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: Span of a Local Bridge
+% -------------------------------------------------------------------------
+\begin{frame}{The "Span" of a Bridge}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item We say that the \textbf{span} of a local bridge is the distance its endpoints would be from each other if the edge were deleted\cite{granovetter1973strength, watts1999small}.
+                \item In the figure, the A-B edge is a local bridge of span 4 (Path: A-F-G-H-B).
+                \item Notice that the definition of a local bridge forms a conceptual opposite to triadic closure: an edge is a local bridge precisely when it does not form the side of any triangle.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.4.png
+            \includegraphics[width=\textwidth]{Figure_3.4.png}
+            \captionof{figure}{The A-B edge is a local bridge of span 4 (Figure 3.4).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Role of Local Bridges
+% -------------------------------------------------------------------------
+\begin{frame}{Role of Local Bridges}
+    \begin{itemize}
+        \item Local bridges, especially those with large spans, provide their endpoints with access to parts of the network—and hence sources of information—that they would otherwise be far away from.
+        \item This provides a context to interpret Granovetter's observation:
+        \begin{itemize}
+            \item Truly new information (leading to a new job) might come unusually often from a friend connected by a local bridge.
+            \item Closely-knit groups are eager to help but possess redundant information.
+        \end{itemize}
+    \end{itemize}
+
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} While a "Bridge" is a structural bottleneck, a "Local Bridge" is a shortcut. The longer the span, the more unique the information coming across that link is likely to be, as it originates from a topologically distant community.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: Tie Strength
+% -------------------------------------------------------------------------
+\begin{frame}{Strong and Weak Ties}
+    \begin{itemize}
+        \item To distinguish levels of strength in links, we categorize all links into two types:
+        \begin{enumerate}
+            \item \textbf{Strong ties (S):} Stronger links, corresponding to close friends.
+            \item \textbf{Weak ties (W):} Weaker links, corresponding to acquaintances.
+        \end{enumerate}
+    \end{itemize}
+    
+    \vspace{0.2cm}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \small
+            If we asked nodes to report their close friends vs. acquaintances, we might get an annotated network like the one on the right.
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.5.png
+            \includegraphics[width=0.9\textwidth]{Figure_3.5.png}
+            \captionof{figure}{Labeled Strong (S) and Weak (W) ties (Figure 3.5).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 8: Triadic Closure and Tie Strength
+% -------------------------------------------------------------------------
+\begin{frame}{Triadic Closure via Tie Strength}
+    It is useful to rethink triadic closure using these categories. The arguments supporting triadic closure (opportunity, trust, incentive) act more powerfully when the edges involved are strong ties.
+    
+    \vspace{0.3cm}
+    \begin{block}{Qualitative Assumption}
+        If a node A has edges to nodes B and C, then the B-C edge is especially likely to form if A’s edges to B and C are both \textbf{strong ties}.
+    \end{block}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} It is much harder to keep two best friends from meeting each other than it is to keep two distant acquaintances apart. The social pressure to introduce strong ties is significantly higher.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 9: Strong Triadic Closure Property
+% -------------------------------------------------------------------------
+\begin{frame}{The Strong Triadic Closure Property}
+    To enable concrete analysis, Granovetter suggested a formal assumption:
+
+    \begin{block}{Definition}
+        We say that a node A \textbf{violates} the Strong Triadic Closure property if it has strong ties to two other nodes B and C, and there is no edge at all (either strong or weak) between B and C.
+        
+        \vspace{0.2cm}
+        We say that a node A \textbf{satisfies} the Strong Triadic Closure property if it does not violate it.
+    \end{block}
+    
+    \begin{itemize}
+        \item In Figure 3.5 (previous slide), all nodes satisfy the property.
+        \item If the A-F edge were Strong, A would violate the property (Strong to E and F, but no edge E-F).
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 10: Modeling Assumptions
+% -------------------------------------------------------------------------
+\begin{frame}{Modeling Assumptions vs. Reality}
+    \begin{itemize}
+        \item Clearly, the Strong Triadic Closure property is too extreme to expect it to hold across all nodes of a large social network.
+        \item However, it serves as a useful abstraction, similar to assuming "no air resistance" in introductory physics.
+        \item Proposing a slightly too-powerful assumption leads to cleaner and conceptually more informative analysis, which we can later test against real data.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} By strictly defining this property, we create a mathematical rule that connects a "local" phenomenon (friendship strength) to a "global" phenomenon (network structure/bridges).
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 11: Local Bridges and Weak Ties
+% -------------------------------------------------------------------------
+\begin{frame}{Connecting the Concepts}
+    We now connect the local distinction (Strong/Weak ties) and the global structural notion (Local Bridges) via the following claim:
+    
+    \begin{block}{Claim}
+        If a node A in a network satisfies the Strong Triadic Closure property and is involved in at least two strong ties, then \textbf{any local bridge it is involved in must be a weak tie}.
+    \end{block}
+
+    \vspace{0.2cm}
+    In other words, under the assumption of the Strong Triadic Closure property and a sufficient number of strong ties, local bridges are necessarily weak ties.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 12: The Argument (Proof by Contradiction)
+% -------------------------------------------------------------------------
+\begin{frame}{Justifying the Claim}
+    We justify this claim directly from the definitions (Local Bridges and Strong Triadic Closure) using a \textbf{proof by contradiction}.
+    
+    \begin{enumerate}
+        \item Take a network and consider a node A that satisfies Strong Triadic Closure and has at least two strong ties.
+        \item \textbf{Suppose} A is involved in a local bridge to node B that is a \textbf{Strong Tie}.
+        \item We want to argue that this is impossible.
+    \end{enumerate}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 13: Visualizing the Proof
+% -------------------------------------------------------------------------
+\begin{frame}{Visualizing the Proof}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{itemize}
+                \item Since A has at least two strong ties, and the edge to B is only one, A must have a strong tie to some other node C.
+                \item \textbf{Question:} Is there an edge between B and C?
+                \item \textbf{From Local Bridge Definition:} Since A-B is a local bridge, A and B have no common friends. Thus, B-C edge \textbf{cannot exist}.
+                \item \textbf{From Strong Triadic Closure:} Since A-B and A-C are Strong, the B-C edge \textbf{must exist}.
+                \item \textbf{Contradiction:} This impossibility proves the local bridge cannot be a strong tie.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.6.png
+            \includegraphics[width=\textwidth]{Figure_3.6.png}
+            \captionof{figure}{Proof logic: If A-B is strong, B-C must exist, breaking the bridge (Figure 3.6).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 14: Conclusion
+% -------------------------------------------------------------------------
+\begin{frame}{The Strength of Weak Ties}
+    \begin{block}{Summary}
+        \begin{itemize}
+            \item \textbf{Robustness:} In real life, a local bridge between A and B tends to be a weak tie because triadic closure would otherwise produce short-cuts.
+            \item \textbf{Empirical Evidence:} Researchers have confirmed that these conclusions hold in approximate forms across large populations.
+            \item \textbf{The Paradox Solved:} Distant acquaintances (Weak Ties) are the connections that act as local bridges. They are valuable conduits to hard-to-reach parts of the network.
+        \end{itemize}
+    \end{block}
+    
+    \vspace{0.2cm}
+    This dual role—as weak connections but valuable bridges—is the surprising \textbf{Strength of Weak Ties}.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{References}
+    \bibliographystyle{unsrtnat}
+    \bibliography{ref}
+\end{frame}
+
+\end{document}

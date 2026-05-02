@@ -1,0 +1,307 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% HYPERREF FIXES
+% -------------------------------------------------------------------------
+\hypersetup{pdfencoding=unicode}
+\pdfstringdefDisableCommands{%
+  \def\\{}%        Ignore line breaks in metadata
+  \def\vspace#1{}% Ignore vertical space in metadata
+  \def\textbf#1{#1}% Strip bold formatting in metadata
+  \def\hspace#1{}% Ignore horizontal space
+}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+\logo{\vspace*{-0.02\paperheight}\hspace*{0.35\paperwidth}\includegraphics[height=0.5cm]{IITD_logo.png}}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 4]{Reading Assignment 4: Section 3.5}
+\subtitle{Closure, Structural Holes, and Social Capital}
+
+\author[Vikash Meena]{
+  \texorpdfstring{%
+    \textbf{Submitted by:} Vikash Meena (2022ME22126)\\
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam
+  }{Vikash Meena (2022ME22126)}
+}
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models in Public Systems
+}
+\date{January 31, 2026}
+
+\hypersetup{pdfencoding=unicode}
+\pdfstringdefDisableCommands{%
+  \let\\\empty
+  \let\translate\empty
+  \let\new@ifnextchar\empty
+}
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{3cm}(0.5cm,-7.5cm)
+        \includegraphics[width=2.5cm]{IITD_logo.png}
+    \end{textblock*}
+    \begin{textblock*}{8cm}(5.0cm,-8.2cm)
+        \large \color{iitdred}{$\Bigr\rvert$ \hspace{0.15cm} \textbf{Assignment 4}} 
+    \end{textblock*}
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Introduction to Node Roles
+% -------------------------------------------------------------------------
+\begin{frame}{Heterogeneity in Network Roles}
+    \begin{block}{Overview}
+        \begin{itemize}
+            \item Previous discussions focused on the role of edges (bridges vs. dense connections).
+            \item Insight can also be gained by analyzing the roles of \textbf{nodes}:
+            \begin{itemize}
+                \item Some nodes sit in the center of a single tightly-knit group.
+                \item Others are positioned at the interface between multiple groups (boundary spanners) \cite{burt2000network}.
+            \end{itemize}
+        \end{itemize}
+    \end{block}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This distinction parallels the "Broker vs. Closure" debate in sociology. The central question is: Is it better to be deeply embedded in one safe group, or to be the risky link between two disconnected groups?
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: Visualizing Roles (Figure 3.11)
+% -------------------------------------------------------------------------
+\begin{frame}{Visualizing Different Roles}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            Consider the two distinct nodes in Figure 3.11:
+            \begin{itemize}
+                \item \textbf{Node A:} Positioned in the middle of a single tightly-knit group.
+                \item \textbf{Node B:} Positioned at the interface between several groups (spans boundaries).
+            \end{itemize}
+            
+            \vspace{0.2cm}
+            We will analyze the different experiences and social advantages associated with these two positions.
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            % Ensure file is named Figure_3.11.png
+            \includegraphics[width=\textwidth]{Figure_3.11.png}
+            \captionof{figure}{Contrast between densely-knit groups (A) and boundary-spanning links (B) \cite{easley2010networks}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: Embeddedness
+% -------------------------------------------------------------------------
+\begin{frame}{Concept: Embeddedness}
+    \begin{block}{Definition}
+        The \textbf{embeddedness} of an edge is the number of common neighbors shared by the two endpoints.
+    \end{block}
+    
+    \begin{itemize}
+        \item For example, the A-B edge in Figure 3.11 has an embeddedness of 2 (Nodes E and F are common neighbors).
+        \item \textbf{Relation to previous concepts:}
+        \begin{itemize}
+            \item Embeddedness is the numerator of the Neighborhood Overlap ratio.
+            \item Local bridges are edges with an embeddedness of zero.
+        \end{itemize}
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} Embeddedness is a metric of structural redundancy. The more embedded an edge is, the more "witnesses" exist to the relationship between the two endpoints.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Advantages of Embeddedness (Node A)
+% -------------------------------------------------------------------------
+\begin{frame}{Advantages of Node A (Closure)}
+    Node A's edges have significant embeddedness. Research suggests this creates \textbf{Trust} and \textbf{Integrity}:
+    
+    \begin{itemize}
+        \item Embedded edges make it easier to trust one another \cite{coleman1988social, coleman1990foundations}.
+        \item Interactions are "on display" to mutual friends.
+        \item \textbf{Sanctions:} Misbehavior carries the threat of reputational damage among mutual acquaintances \cite{granovetter1992problems}.
+        \item As Granovetter notes: "My mortification at cheating a friend... may become even more unbearable when our mutual friends uncover the deceit" \cite{granovetter1985economic, uzzi1996sources}.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: Risks of Low Embeddedness
+% -------------------------------------------------------------------------
+\begin{frame}{The Risk of Zero Embeddedness}
+    \begin{itemize}
+        \item Edges with zero embeddedness (like B's links to C and D) lack the deterring threat of mutual observation.
+        \item No one knows both people involved in the interaction.
+        \item Consequently, B's interactions with C and D are "riskier" than A's embedded interactions.
+        \item B is also subject to potentially contradictory norms from different groups \cite{coleman1961adolescent}.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} While B faces higher risk, this lack of constraint is also freedom. B is less pressured to conform to the rigid social norms of a single group because she has options outside of it.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Structural Holes (Node B)
+% -------------------------------------------------------------------------
+\begin{frame}{Concept: Structural Holes}
+    \begin{block}{Definition}
+        A \textbf{structural hole} is the "empty space" in a network between two sets of nodes that do not otherwise interact closely \cite{burt1992structural}.
+    \end{block}
+    
+    \begin{itemize}
+        \item Node B spans a structural hole.
+        \item Empirical studies show that managers who span structural holes are often more successful within their companies \cite{burt2000network, goyal2007structural}.
+        \item This position confers a distinct set of advantages compared to Node A.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: Advantages of Node B (Brokerage)
+% -------------------------------------------------------------------------
+\begin{frame}{Three Advantages of Spanning Structural Holes}
+    \begin{enumerate}
+        \item \textbf{Informational Advantage:} B has early access to information originating in non-interacting parts of the network. B invests energy efficiently by reaching distinct groups.
+        \item \textbf{Amplifier for Creativity:} Innovations often arise from synthesizing ideas from unrelated bodies of expertise. B can combine disparate information in new ways.
+        \item \textbf{Social Gatekeeping:} B regulates access between groups (Power). B controls how her group learns about information from C and D.
+    \end{enumerate}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This is often summarized as "Vision" and "Brokerage." B sees things A cannot see, and B can trade information between groups that would otherwise be isolated.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 8: Misalignment of Interests
+% -------------------------------------------------------------------------
+\begin{frame}{Individual vs. Organizational Interests}
+    \begin{itemize}
+        \item The interests of Node B and the organization may not align.
+        \item \textbf{Organization:} Benefits from accelerating information flow (building bridges/closure).
+        \item \textbf{Node B:} Benefits from maintaining the structural hole (retaining gatekeeping power).
+        \item B might actively try to prevent triangles from forming around her to protect her unique position \cite{kleinberg2008strategic}.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This creates a dynamic tension. Over time, structural holes tend to close (triadic closure), so "brokers" like B must constantly find new holes to span to maintain their advantage.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 9: Trade-offs Summary
+% -------------------------------------------------------------------------
+\begin{frame}{Trade-offs: Closure vs. Brokerage}
+    \begin{table}[]
+        \begin{tabular}{l|l}
+            \textbf{Position A (Closure)} & \textbf{Position B (Brokerage)} \\ \hline
+            High Embeddedness & Low Embeddedness (Structural Holes) \\
+            High Trust \& Security & Higher Risk \\
+            Enforces Norms/Reputation & Access to Diverse Information \\
+            Redundant Information & Creativity \& Synthesis \\
+            Safety in numbers & Gatekeeping Power
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 10: Social Capital
+% -------------------------------------------------------------------------
+\begin{frame}{Social Capital}
+    \begin{block}{Definition}
+        Social capital stands for the ability of actors to secure benefits by virtue of membership in social networks \cite{portes1998social, lin2002social}.
+    \end{block}
+    
+    \begin{itemize}
+        \item It exists alongside \textbf{Physical Capital} (implements/tech) and \textbf{Human Capital} (skills/talents) \cite{coleman1990foundations}.
+        \item Bourdieu also distinguishes \textbf{Economic Capital} and \textbf{Cultural Capital} \cite{bourdieu1986forms, anheier1995forms}.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 11: Perspectives on Social Capital
+% -------------------------------------------------------------------------
+\begin{frame}{Two Perspectives on Social Capital}
+    The term varies based on whether it emphasizes the group or the individual:
+    
+    \begin{enumerate}
+        \item \textbf{Closure Perspective (Coleman):} Emphasizes triadic closure and embedded edges. Benefits arise from trust, norm enforcement, and safe transactions (Bonding Capital) \cite{putnam2000bowling}.
+        \item \textbf{Brokerage Perspective (Burt):} Emphasizes structural holes. Benefits arise from bridging interactions between different groups (Bridging Capital).
+    \end{enumerate}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} Putnam refers to these as "Bonding" (WD-40 that creates internal cohesion) and "Bridging" (superglue that connects different materials). Both are necessary for a healthy social ecosystem.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 12: Conclusion
+% -------------------------------------------------------------------------
+\begin{frame}{Conclusion}
+    \begin{itemize}
+        \item Networks facilitate effective action by both individuals and groups.
+        \item They produce closed groups where transactions can be trusted (Closure).
+        \item They link different groups, enabling the fusion of different information sources (Brokerage).
+        \item Understanding the tension between these two forces is key to analyzing social network dynamics.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{References}
+    \bibliographystyle{unsrtnat}
+    \bibliography{ref}
+\end{frame}
+
+\end{document}

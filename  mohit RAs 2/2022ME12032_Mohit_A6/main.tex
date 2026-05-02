@@ -1,0 +1,334 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+
+% --- THEME & STYLING ---
+\usetheme{CambridgeUS}
+\usecolortheme{beaver}
+\setbeamertemplate{navigation symbols}{}
+
+% --- PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shadows}
+
+% --- CUSTOM THEME COLORS (Midnight Blue & Gold) ---
+\definecolor{PrimaryColor}{RGB}{25, 25, 112}
+\definecolor{SecondaryColor}{RGB}{70, 70, 70}
+\definecolor{AccentColor}{RGB}{218, 165, 32}
+
+\setbeamercolor{structure}{fg=PrimaryColor}
+\setbeamercolor{palette primary}{bg=PrimaryColor, fg=white}
+\setbeamercolor{palette secondary}{bg=SecondaryColor, fg=white}
+\setbeamercolor{palette tertiary}{bg=PrimaryColor!80, fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=PrimaryColor, fg=white}
+\setbeamercolor{block body}{bg=PrimaryColor!5}
+\setbeamercolor{alerted text}{fg=AccentColor}
+
+\tikzset{
+    netnode/.style={circle, draw=PrimaryColor, very thick, fill=white, inner sep=3pt, font=\small\bfseries},
+    netedge/.style={thick, draw=SecondaryColor!40},
+    strongedge/.style={ultra thick, draw=AccentColor},
+    posedge/.style={thick, draw=PrimaryColor},
+    negedge/.style={thick, draw=red!80!black, dashed}
+}
+
+\begin{document}
+
+% ============================================================
+% SLIDE 1: TITLE PAGE
+% ============================================================
+\begin{frame}
+    \centering
+    {\large \color{AccentColor} \textbf{READING ASSIGNMENT 6}} \\
+    \vspace{0.2cm}
+    {\Large \color{PrimaryColor} \textbf{Sections 5.3 \& 5.4: Applications of Structural Balance \\ \& A Weaker Form of Structural Balance}} \\
+    \hrulefill \\
+    \vspace{0.8cm}
+    {\large \textbf{Submitted by: Divyanshu Verma (2022ME21345)}} \\
+    \vspace{0.4cm}
+    {\large \textbf{Submitted to: Prof. Shauriya Shriyam}} \\
+    \vspace{0.6cm}
+    {\footnotesize Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi} \\
+    \vspace{0.3cm}
+    {\footnotesize \textbf{Course Code: MCL763 Network Models for Public Systems}} \\
+    \vspace{0.6cm}
+    {\large March 16, 2026}
+\end{frame}
+
+% ============================================================
+% SLIDE 2: OVERVIEW OF SECTION 5.3
+% ============================================================
+\begin{frame}{5.3 Applications of Structural Balance: Overview}
+    \begin{itemize}
+        \item Structural balance has grown into a large area of study. Section 5.3 explores two key real-world domains where it is relevant:
+        \begin{enumerate}
+            \item \textbf{International Relations} --- where nodes are nations and $+/-$ labels represent alliances or animosity.
+            \item \textbf{Trust, Distrust, and Online Ratings} --- where users of web communities express positive or negative sentiments about each other.
+        \end{enumerate}
+        \item Recent research has also examined \textbf{dynamic} aspects: how the labeling of edges might evolve over time as the social network implicitly seeks structural balance.
+    \end{itemize}
+    \vfill
+    \begin{block}{Dynamic Balance (Antal, Krapivsky, Redner)}
+        Start with a random $+/-$ labeling. Repeatedly find an unbalanced triangle and flip one of its labels. The resulting process resembles mathematical models of physical systems minimizing energy.
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 3: APPLICATION — INTERNATIONAL RELATIONS
+% ============================================================
+\begin{frame}{Application: International Relations}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item Nations can be modeled as nodes; $+$ = alliance, $-$ = animosity.
+            \item Research in political science has shown structural balance can explain behavior during international crises.
+            \item \textbf{Example (Moore, 1972 Bangladesh Crisis):} \\
+            ``The U.S.'s somewhat surprising support of Pakistan becomes less surprising when one considers that the USSR was China's enemy, China was India's foe...'' --- a direct invocation of structural balance.
+            \item Structural balance is \textit{not} necessarily good: its global outcome often involves two implacably opposed alliances, potentially sliding into war.
+        \end{itemize}
+
+        \column{0.45\textwidth}
+        \centering
+        % PLACEHOLDER: Replace with actual Figure 5.5 image
+        \fbox{\includegraphics[width=\linewidth, height=5cm, keepaspectratio]{Screenshot 2026-03-14 23371.png}}
+        {\footnotesize \textit{Fig. 5.5: Evolution of European alliances 1872--1907 (Antal et al.). Solid = friendship, dotted = enmity.}}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 4: WWI ALLIANCE EVOLUTION (Figure 5.5 Detail)
+% ============================================================
+\begin{frame}{International Relations: Sliding Toward WWI}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{itemize}
+            \item Antal, Krapivsky, and Redner use the \textbf{shifting alliances preceding WWI} as a structural balance case study.
+            \item Six nations: \textbf{GB} (Great Britain), \textbf{Fr} (France), \textbf{Ru} (Russia), \textbf{It} (Italy), \textbf{Ge} (Germany), \textbf{AH} (Austria-Hungary).
+            \item Alliance network evolved through six stages (a)--(f), 1872--1907, ultimately converging to a \textbf{balanced two-faction labeling} just before World War I.
+            \item This illustrates that a system's ``search'' for balance can lock in a deeply adversarial structure.
+        \end{itemize}
+
+        \column{0.50\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.75, transform shape]
+            % Simplified schematic of the final balanced WWI split
+            \draw[thick, PrimaryColor] (-1.8, 0) ellipse (1.4cm and 2.2cm);
+            \node[font=\scriptsize\bfseries] at (-1.8, 2.6) {Triple Entente};
+            \node[font=\scriptsize] at (-1.8, 0.7) {GB};
+            \node[font=\scriptsize] at (-1.8, 0) {Fr};
+            \node[font=\scriptsize] at (-1.8, -0.7) {Ru};
+
+            \draw[thick, PrimaryColor] (1.8, 0) ellipse (1.4cm and 2.2cm);
+            \node[font=\scriptsize\bfseries] at (1.8, 2.6) {Triple Alliance};
+            \node[font=\scriptsize] at (1.8, 0.7) {Ge};
+            \node[font=\scriptsize] at (1.8, 0) {AH};
+            \node[font=\scriptsize] at (1.8, -0.7) {It};
+
+            % Antagonism arrows between factions
+            \draw[negedge, <->] (-0.4, 0.5) -- (0.4, 0.5) node[midway, above, font=\scriptsize]{$-$};
+            \draw[negedge, <->] (-0.4, 0) -- (0.4, 0) node[midway, above, font=\scriptsize]{$-$};
+            \draw[negedge, <->] (-0.4, -0.5) -- (0.4, -0.5) node[midway, above, font=\scriptsize]{$-$};
+
+            \node[font=\footnotesize, align=center] at (0, -3) {Final Balanced State, 1907 \\ (precursor to WWI)};
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 5: APPLICATION — TRUST, DISTRUST & ONLINE RATINGS
+% ============================================================
+\begin{frame}{Application: Trust, Distrust, and Online Ratings}
+    \begin{itemize}
+        \item Online communities (e.g., \textbf{Slashdot}, \textbf{Epinions}) allow users to designate others as ``friend'' / ``foe'', or express \textit{trust} / \textit{distrust}.
+        \item Guha et al.\ analyzed Epinions and found the trust--distrust dichotomy has both \textbf{similarities and differences} with the friend--enemy model.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{alertblock}{Key Structural Difference}
+        Structural balance was developed for \textit{undirected} graphs. User evaluations on Epinions form a \textbf{directed} graph: if A trusts B, we do not automatically know what B thinks of A.
+    \end{alertblock}
+    \vspace{0.2cm}
+    \begin{block}{Nuance: Two Interpretations of Distrust}
+        \begin{itemize}
+            \item \textbf{Enemy model:} If A distrusts B and B distrusts C, then A should \textit{trust} C (avoid three-negative triangle).
+            \item \textbf{Expertise model:} If A thinks A $>$ B, and B thinks B $>$ C, then A likely also distrusts C.
+            \item Both interpretations can apply --- depending on the context (political commentary vs.\ consumer electronics reviews).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 6: INTRO TO SECTION 5.4 — MOTIVATING WEAK BALANCE
+% ============================================================
+\begin{frame}{5.4 Motivating a Weaker Form of Structural Balance}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item Recall the two unbalanced triangle types from Section 5.1:
+            \begin{enumerate}
+                \item \textbf{Two $+$, one $-$:} Friend's friends are enemies. (Strong social pressure to resolve.)
+                \item \textbf{Three $-$:} Mutual enemies. (Some pressure, but two may simply coexist as enemies of the third.)
+            \end{enumerate}
+            \item \textbf{James Davis} and others argued the \textbf{first} type creates far \textit{stronger} social stress than the second.
+            \item We may see friends trying to reconcile differences (fixing case 1), but \textit{three mutual enemies} are less compelled to reorganize.
+        \end{itemize}
+
+        \column{0.45\textwidth}
+        \centering
+        \begin{tikzpicture}[scale=0.80, transform shape]
+            % Type (b): Two +, One - (STRONGLY unbalanced)
+            \begin{scope}[shift={(0,0)}]
+                \node[netnode] (A) at (90:1.4) {A};
+                \node[netnode] (B) at (210:1.4) {B};
+                \node[netnode] (C) at (330:1.4) {C};
+                \draw[posedge] (A) -- node[left=2pt, font=\tiny]{$+$} (B);
+                \draw[posedge] (A) -- node[right=2pt, font=\tiny]{$+$} (C);
+                \draw[negedge] (B) -- node[below=2pt, font=\tiny]{$-$} (C);
+                \node[font=\scriptsize, align=center] at (0,-2.0) {\textbf{Strong stress}\\\small(friends of A are enemies)};
+            \end{scope}
+            % Type (d): Three - (WEAKLY unbalanced)
+            \begin{scope}[shift={(3.5,0)}]
+                \node[netnode] (A) at (90:1.4) {A};
+                \node[netnode] (B) at (210:1.4) {B};
+                \node[netnode] (C) at (330:1.4) {C};
+                \draw[negedge] (A) -- node[left=2pt, font=\tiny]{$-$} (B);
+                \draw[negedge] (A) -- node[right=2pt, font=\tiny]{$-$} (C);
+                \draw[negedge] (B) -- node[below=2pt, font=\tiny]{$-$} (C);
+                \node[font=\scriptsize, align=center] at (0,-2.0) {\textbf{Weaker stress}\\\small(3 mutual enemies)};
+            \end{scope}
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 7: WEAK STRUCTURAL BALANCE PROPERTY
+% ============================================================
+\begin{frame}{The Weak Structural Balance Property}
+    \begin{itemize}
+        \item By relaxing the condition so that \textbf{only} the ``two $+$, one $-$'' triangle is forbidden (while three $-$ triangles are allowed), we obtain a new definition:
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{alertblock}{Weak Structural Balance Property}
+        A labeled complete graph is \textbf{weakly balanced} if there is \textit{no} set of three nodes such that the edges among them consist of \textbf{exactly two positive edges and one negative edge}.
+    \end{alertblock}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item This is a \textit{strictly weaker} condition than full structural balance.
+        \item Every fully balanced network is also weakly balanced, but the converse is not necessarily true.
+        \item Since weak balance is less restrictive, we should expect a \textbf{broader range of possible global structures} for weakly balanced networks.
+    \end{itemize}
+    \vfill
+    \begin{block}{Key Question}
+        What does a globally weakly balanced network look like? Can there be more than two factions?
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 8: CHARACTERIZATION OF WEAKLY BALANCED NETWORKS
+% ============================================================
+\begin{frame}{Characterization of Weakly Balanced Networks}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \begin{alertblock}{Characterization Theorem}
+            If a labeled complete graph is weakly balanced, then its nodes can be divided into \textbf{groups} such that:
+            \begin{itemize}
+                \item Every two nodes in the \textbf{same} group are \textbf{friends} ($+$).
+                \item Every two nodes in \textbf{different} groups are \textbf{enemies} ($-$).
+            \end{itemize}
+        \end{alertblock}
+        \vspace{0.3cm}
+        \begin{itemize}
+            \item Unlike the Balance Theorem (exactly 2 factions), weakly balanced networks may have \textbf{any number of factions}.
+            \item This is illustrated by Figure 5.6 (right), which shows four mutual-friend groups (W, V, X, Y, Z) with complete antagonism between all pairs of groups.
+        \end{itemize}
+
+        \column{0.50\textwidth}
+        \centering
+        % PLACEHOLDER: Replace with actual Figure 5.6 image
+        \fbox{\includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{Screenshot 2026-03-14 233952.png}}
+        {\footnotesize \textit{Fig. 5.6: A weakly balanced network with multiple factions (W, V, X, Y, Z) --- mutual friends inside each group, mutual enemies across groups.}}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 9: PROVING THE CHARACTERIZATION — SETUP
+% ============================================================
+\begin{frame}{Proving the Characterization: Setup}
+    \begin{columns}
+        \column{0.52\textwidth}
+        \textbf{Proof Strategy:} Mirror the proof of the Balance Theorem, but use only the \textit{weak} balance condition.
+        \vspace{0.3cm}
+        \begin{enumerate}
+            \item Pick any node \textbf{A}. Define set $X$ = \{A\} $\cup$ \{all friends of A\}.
+            \item Establish two conditions for $X$ to be a valid group:
+            \begin{itemize}
+                \item \textbf{(i)} All of A's friends are friends with each other.
+                \item \textbf{(ii)} A and all its friends are enemies of everyone outside $X$.
+            \end{itemize}
+            \item Remove group $X$ from the graph and \textit{repeat} on the remaining (smaller) weakly balanced complete graph.
+            \item Continue until all nodes are assigned to a group.
+        \end{enumerate}
+
+        \column{0.48\textwidth}
+        \centering
+        % PLACEHOLDER: Replace with actual Figure 5.7 image
+        \fbox{\includegraphics[width=\linewidth, height=5.5cm, keepaspectratio]{Screenshot 2026-03-14 234108.png}}
+        {\footnotesize \textit{Fig. 5.7: Schematic for the proof. Friends of A form group $X$; enemies of A may form multiple groups. The B--D edge sign is unconstrained.}}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SLIDE 10: PROVING THE CHARACTERIZATION — VERIFICATION
+% ============================================================
+\begin{frame}{Proving the Characterization: Verification of Conditions}
+    We verify conditions (i) and (ii) using the weak balance property:
+
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Condition (i): All friends of A are friends with each other.} \\
+        Suppose B and C are both friends of A, but B and C are enemies. Then triangle A--B--C has edges $+$, $+$, $-$ --- exactly two positive edges and one negative. This \textit{violates} weak structural balance. Hence B and C \textbf{must} be friends. \checkmark
+
+        \item \textbf{Condition (ii): A and its friends are enemies of everyone outside $X$.} \\
+        Suppose B is in $X$ (a friend of A) and D is outside $X$ (an enemy of A). If B and D were friends, then triangle A--B--D would have edges $+$, $+$, $-$ --- again two positive edges and one negative. This \textit{violates} weak structural balance. Hence B and D \textbf{must} be enemies. \checkmark
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \begin{block}{Key Contrast with the Balance Theorem}
+        In the Balance Theorem proof, we also needed to reason about the sign of the D--E edge (two enemies of A). Under \textit{weak} balance, \textbf{no constraint} is imposed on that edge: two enemies of A can be friends \textit{or} enemies. This is why the enemies of A may split into \textit{multiple} groups, giving the multi-faction structure.
+    \end{block}
+\end{frame}
+
+% ============================================================
+% SLIDE 11: SUMMARY & TAKEAWAYS
+% ============================================================
+\begin{frame}{Summary \& Key Takeaways}
+    \begin{columns}
+        \column{0.50\textwidth}
+        \textbf{Section 5.3: Applications}
+        \begin{itemize}
+            \item \textit{International Relations:} Alliances evolve toward a balanced two-faction structure --- historically observed preceding WWI.
+            \item \textit{Online Ratings:} Trust--distrust networks are directed and admit multiple interpretations; structural balance theory applies with nuances.
+            \item Dynamic models (Antal et al.) show networks \textit{self-organize} toward balance, analogous to energy minimization.
+        \end{itemize}
+
+        \column{0.50\textwidth}
+        \textbf{Section 5.4: Weak Balance}
+        \begin{itemize}
+            \item Forbidding only ``two $+$, one $-$'' triangles defines \textbf{weak structural balance}.
+            \item \textbf{Characterization:} Weakly balanced $\Leftrightarrow$ nodes partition into \textit{any number} of mutual-friend groups with complete inter-group antagonism.
+            \item Weak balance generalizes the Balance Theorem: same local constraint structure, but admits many factions rather than exactly two.
+            \item The Cartwright--Harary theorem predicted only dichotomies; weak balance corrects this limitation.
+        \end{itemize}
+    \end{columns}
+    \vfill
+    \centering
+    \begin{tikzpicture}[scale=0.7, transform shape]
+        \node[draw=PrimaryColor, rounded corners, thick, fill=PrimaryColor!8, text width=11cm, align=center, font=\small] at (0,0) {
+            \textbf{Local $\to$ Global:} A purely local condition on triangles (no two-positive-one-negative) forces a highly structured global topology --- any number of mutually hostile friendship factions.
+        };
+    \end{tikzpicture}
+\end{frame}
+
+\end{document}

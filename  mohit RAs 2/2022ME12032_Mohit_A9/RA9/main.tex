@@ -1,0 +1,423 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% HYPERREF FIXES
+% -------------------------------------------------------------------------
+\hypersetup{pdfencoding=unicode}
+\pdfstringdefDisableCommands{%
+  \def\\{}%        Ignore line breaks in metadata
+  \def\vspace#1{}% Ignore vertical space in metadata
+  \def\textbf#1{#1}% Strip bold formatting in metadata
+  \def\hspace#1{}% Ignore horizontal space
+}
+
+% -------------------------------------------------------------------------
+% ROBUST IMAGE LOADING
+% -------------------------------------------------------------------------
+\newcommand{\safeincludegraphics}[2][]{%
+  \IfFileExists{#2}{%
+    \includegraphics[#1]{#2}%
+  }{%
+    \begin{center}
+      \fbox{\parbox[c][0.5\textheight][c]{0.8\linewidth}{\centering \small Image not found: \texttt{\detokenize{#2}}\\ \scriptsize Check filenames in Overleaf}}%
+    \end{center}%
+  }%
+}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+\logo{\vspace*{-0.02\paperheight}\hspace*{0.35\paperwidth}%
+  \IfFileExists{IITD_logo.png}{%
+    \includegraphics[height=0.5cm]{IITD_logo.png}%
+  }{%
+    \fbox{\tiny IITD Logo}%
+  }%
+}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 9]{Reading Assignment 9: Section 10.3}
+\subtitle{Prices and the Market-Clearing Property}
+
+\author[Vikash Meena]{
+    \textbf{Submitted by:} Vikash Meena (2022ME22126) \\
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam
+}
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models in Public Systems
+}
+\date{\today}
+\pdfstringdefDisableCommands{\let\translate\relax}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{2cm}(0.2cm,-5.0cm)
+        \IfFileExists{IITD_logo.png}{%
+            \includegraphics[width=2.5cm]{IITD_logo.png}%
+        }{%
+            \fbox{\parbox[c][2cm][c]{2.5cm}{\centering \tiny Logo missing\\ \texttt{IITD\_logo.png}}}%
+        }%
+    \end{textblock*}
+    \begin{textblock*}{8cm}(5.0cm,-8.2cm)
+        \large \color{iitdred}{$\Bigr\rvert$ \hspace{0.15cm} \textbf{Assignment 9}} 
+    \end{textblock*}
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Centralized vs. Decentralized Matching
+% -------------------------------------------------------------------------
+\begin{frame}{Centralized vs. Decentralized Markets}
+    \begin{block}{The Metaphor of the Administrator}
+        \begin{itemize}
+            \item Thus far, earlier discussions on matching have used the metaphor of a central ``administrator'' who determines a perfect matching, or an optimal assignment, by collecting data from everyone and then performing a centralized computation.
+            \item While there are clearly instances of market-like activity that function this way (such as assigning students to dorm rooms), a more standard picture of a market involves much less central coordination.
+            \item Instead, individuals make decisions based on \textbf{prices} and their own \textbf{valuations}.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: Decentralizing the Market
+% -------------------------------------------------------------------------
+\begin{frame}{Decentralizing the Market Through Prices}
+    Capturing this idea of individual decision-making brings us to a crucial step in the formulation of matching markets: understanding the way in which prices can serve to decentralize the market.
+    
+    \begin{itemize}
+        \item If we replace the role of the central administrator by a particular scheme for pricing items, we can allow individuals to follow their own self-interest.
+        \item This self-interest, based solely on individual valuations and prices, can \textit{still} produce optimal assignments.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This is a mathematical realization of Adam Smith's "invisible hand" concept. It proves that decentralized, purely selfish behavior can spontaneously lead to a globally optimal allocation of resources if the price signals are correct.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: The Housing Market Metaphor
+% -------------------------------------------------------------------------
+\begin{frame}{A New Metaphor: Buyers and Sellers}
+    To describe this, we change the metaphor slightly from students and dorm rooms to one where the role of prices is more natural: the housing market.
+    
+    \begin{itemize}
+        \item Suppose we have a collection of \textbf{sellers}, each with a house for sale, and an equal-sized collection of \textbf{buyers}, each of whom wants a house.
+        \item Each buyer has a valuation for each house. Two different buyers may have very different valuations for the same houses.
+        \item The valuation that a buyer $j$ has for the house held by seller $i$ is denoted $\mathbf{v_{ij}}$.
+        \item The subscripts $i$ and $j$ indicate that the valuation depends on the identities of both the seller $i$ and the buyer $j$.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Baseline Valuations
+% -------------------------------------------------------------------------
+\begin{frame}{Baseline Assumptions for Valuations}
+    \begin{block}{Numerical Assumptions}
+        \begin{itemize}
+            \item We assume that each valuation is a nonnegative whole number (e.g., $0, 1, 2, \dots$).
+            \item We assume that sellers have a valuation of \textbf{0} for each house; they care only about receiving payment from buyers.
+        \end{itemize}
+    \end{block}
+    
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} The assumption that sellers value their houses at $0$ is purely for mathematical simplicity. The arguments could easily be adapted if sellers had different baseline valuations (reserve prices) for their houses, but it would not fundamentally change the underlying logic of the market model.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: Prices and Payoffs
+% -------------------------------------------------------------------------
+\begin{frame}{Defining Prices and Payoffs}
+    Suppose that each seller $i$ puts his house up for sale, offering to sell it for a price $\mathbf{p_i \ge 0}$.
+    
+    \begin{itemize}
+        \item If a buyer $j$ buys the house from seller $i$ at this price, we say that the buyer's \textbf{payoff} is her valuation for this house, minus the amount of money she had to pay: \textbf{$\mathbf{v_{ij} - p_i}$}.
+        \item Given a set of prices, if buyer $j$ wants to maximize her payoff, she will buy from the seller $i$ for which this quantity $v_{ij} - p_i$ is maximized.
+    \end{itemize}
+    
+    This maximization comes with two caveats.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Caveats to Maximization
+% -------------------------------------------------------------------------
+\begin{frame}{Caveats to Payoff Maximization}
+    \begin{enumerate}
+        \item \textbf{Tie-Breaking:} If the quantity $v_{ij} - p_i$ is maximized in a tie between several sellers, then the buyer can maximize her payoff by choosing \textit{any} one of them.
+        \item \textbf{Negative Payoffs:} If her payoff $v_{ij} - p_i$ is negative for \textit{every} choice of seller $i$, then the buyer would prefer not to buy any house. We assume she can obtain a payoff of $0$ by simply not transacting.
+    \end{enumerate}
+    
+    \begin{block}{Preferred Sellers}
+        We will call the seller or sellers that maximize the payoff for buyer $j$ the \textbf{preferred sellers} of buyer $j$, provided the payoff from these sellers is not negative. We say that buyer $j$ has no preferred seller if the payoffs $v_{ij} - p_i$ are negative for all choices of $i$.
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: Calculating Payoffs (Example)
+% -------------------------------------------------------------------------
+\begin{frame}{Example: Calculating Payoffs}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            Consider Figure 10.5(b). It shows the results of a set of prices for buyer valuations. Note how preferred sellers change depending on prices.
+            \begin{itemize}
+                \item \textbf{Buyer $\mathbf{x}$:} Payoff is $12 - 5 = 7$ (from $a$), $4 - 2 = 2$ (from $b$), and $2 - 0 = 2$ (from $c$). Thus, $\mathbf{a}$ is her unique preferred seller.
+                \item \textbf{Buyer $\mathbf{y}$:} Payoffs are $3, 5,$ and $6$ for $a, b,$ and $c$. Preferred: $\mathbf{c}$.
+                \item \textbf{Buyer $\mathbf{z}$:} Payoffs are $2, 3,$ and $2$ for $a, b,$ and $c$. Preferred: $\mathbf{b}$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{image.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 8: Market-Clearing Prices
+% -------------------------------------------------------------------------
+\begin{frame}{Market-Clearing Prices}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            Figure 10.5(b) has a particularly nice property: if each buyer simply claims the house she likes best, \textbf{each buyer ends up with a different house}.
+            \begin{itemize}
+                \item Somehow the prices have perfectly resolved the contention for houses. 
+                \item Even though all buyers value house $a$ the highest, the high price of 5 dissuades $y$ and $z$ from pursuing it.
+            \end{itemize}
+            We call such a set of prices \textbf{market clearing}, since they cause each house to get bought by a different buyer.
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{image.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 9: Non-Market-Clearing Example
+% -------------------------------------------------------------------------
+\begin{frame}{When Contention is Not Resolved}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Contrast with Figure 10.5(c)}
+                Figure 10.5(c) shows an example of prices that are \textbf{not} market clearing.
+                \begin{itemize}
+                    \item Buyers $x$ and $z$ both want the house offered by seller $a$.
+                    \item When each buyer pursues the house that maximizes her payoff, the contention for houses is not resolved.
+                \item Notice that although $a$, $b$, and $c$ are all preferred sellers for $y$ (giving equal payoffs), this does not help resolve the contention between $x$ and $z$.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{image.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 10: Coordination and Ties
+% -------------------------------------------------------------------------
+\begin{frame}{Coordination in Tie-Breaking}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            Figure 10.5(d) illustrates a further subtlety.
+            \begin{itemize}
+                \item If buyers coordinate so each chooses the appropriate preferred seller, then each gets a different house.
+                \item This requires that $y$ take $c$'s house and $z$ take $b$'s house.
+                \item Because it is possible to eliminate contention using preferred sellers, we say these prices are \textbf{market clearing} as well, even though coordination is required due to ties in maximum payoffs. 
+                \item In some cases, ties are inevitable (e.g., if all buyers have the identical valuations).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \safeincludegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{image.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 11: Formal Definition
+% -------------------------------------------------------------------------
+\begin{frame}{The Preferred-Seller Graph}
+    Given the possibility of ties, we will think about market-clearing prices more generally as follows:
+    
+    \begin{block}{Definition}
+        For a set of prices, we define the \textbf{preferred-seller graph} on buyers and sellers by simply constructing an edge between each buyer and her preferred seller or sellers. (There is no edge out of a buyer if she has no preferred seller).
+    \end{block}
+
+    \begin{itemize}
+        \item In fact, Figures 10.5(b)–10.5(d) are just drawings of preferred-seller graphs for each of the three indicated sets of prices. 
+        \item Now we simply say: \textbf{a set of prices is market clearing if the resulting preferred-seller graph has a perfect matching.}
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 12: Properties of Market-Clearing Prices
+% -------------------------------------------------------------------------
+\begin{frame}{Properties: Existence}
+    In a way, market-clearing prices feel a bit too good to be true: if sellers set prices the right way, then self-interest runs its course and all the buyers get out of each other's way and claim different houses.
+    
+    We've seen that such prices can be achieved in a small example, but something much more general is true:
+    
+    \begin{block}{Existence of Market-Clearing Prices}
+        For any set of buyer valuations, there \textbf{exists} a set of market-clearing prices.
+    \end{block}
+    
+    So market-clearing prices are not just a fortuitous outcome in certain cases; they are always present.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 13: Properties: Optimality
+% -------------------------------------------------------------------------
+\begin{frame}{Properties: Optimality}
+    We must consider another natural question: the relationship between market-clearing prices and social welfare. Just because prices resolve contention, does it mean the total valuation of the resulting assignment will be good? 
+    
+    In fact, there is something very strong that can be said here as well: market-clearing prices always provide \textbf{socially optimal} outcomes.
+    
+    \begin{block}{Optimality of Market-Clearing Prices}
+        For any set of market-clearing prices, a perfect matching in the resulting preferred-seller graph has the \textbf{maximum total valuation} of any assignment of sellers to buyers.
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 14: Justifying Optimality
+% -------------------------------------------------------------------------
+\begin{frame}{Justifying the Optimality of Prices}
+    This fact about optimality can be justified by a short, if somewhat subtle, argument:
+    
+    \begin{itemize}
+        \item Consider a set of market-clearing prices, and let $M$ be a perfect matching in the preferred-seller graph.
+        \item Consider the \textbf{total payoff} of this matching (the sum of each buyer's payoff for what she gets).
+        \item Since each buyer is grabbing a house that maximizes her payoff individually, $M$ has the \textbf{maximum total payoff} of any assignment of houses to buyers.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 15: The Math of Optimality
+% -------------------------------------------------------------------------
+\begin{frame}{The Mathematics of the Argument}
+    How does total payoff relate to total valuation (which is what we're hoping $M$ maximizes)? 
+    
+    \begin{itemize}
+        \item If buyer $j$ chooses house $i$, her valuation is $v_{ij}$ and her payoff is $v_{ij} - p_i$.
+        \item Thus, the total payoff to all buyers is simply the total valuation, minus the sum of all prices:
+    \end{itemize}
+    
+    $$ \text{Total Payoff of } M = \text{Total Valuation of } M - \text{Sum of all prices} $$
+    
+    \begin{itemize}
+        \item But the sum of all prices doesn't depend on which matching we choose (it is just the sum of everything the sellers ask for, regardless of pairings).
+        \item So a matching $M$ that maximizes total payoff \textbf{is also one that maximizes total valuation}. This completes the argument.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 16: Equivalent Formulation
+% -------------------------------------------------------------------------
+\begin{frame}{An Equivalent Formulation of Optimality}
+    There is another important way of thinking about this. Suppose we think about the total of the payoffs received by \textbf{all participants} in the market—both sellers and buyers.
+    
+    \begin{itemize}
+        \item Buyer payoff = Valuation ($v_{ij}$) $-$ Price ($p_i$)
+        \item Seller payoff = Price received ($p_i$)
+        \item In any matching, the total of the payoffs to all the sellers is simply equal to the sum of the prices.
+        \item The total payoff to all buyers is the total valuation of matching $M$, minus the sum of all prices.
+        \item Therefore, the total of the payoffs to all participants is \textbf{exactly equal} to the total valuation of the matching $M$.
+    \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 17: Maximizing Participant Payoffs
+% -------------------------------------------------------------------------
+\begin{frame}{The Cancellation of Prices}
+    \begin{itemize}
+        \item The point is that the prices detract from the total buyer payoff by exactly the amount that they contribute to the total seller payoff; hence, the sum of the prices \textbf{cancels out completely} from this calculation.
+        \item Therefore, to maximize the total payoffs to all participants, we want prices and a matching that lead to the maximum total valuation.
+        \item This is achieved by using market-clearing prices and a perfect matching in the resulting preferred-seller graph.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This is a profound realization in economics. Price is merely a transfer of utility from one party to another; it does not destroy value. Therefore, maximizing the aggregate social welfare (the "pie") is mathematically identical to maximizing the total valuation.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 18: Summary of Optimality
+% -------------------------------------------------------------------------
+\begin{frame}{Summary of Optimality}
+    We can summarize this alternative perspective as follows:
+    
+    \begin{block}{Optimality of Market-Clearing Prices (Equivalent Version)}
+        A set of market-clearing prices, and a perfect matching in the resulting preferred-seller graph, produces the \textbf{maximum possible sum of payoffs} to all sellers and buyers.
+    \end{block}
+
+    \vspace{0.3cm}
+    % ACTION: Highlight the note below in PDF
+    \textbf{Note:} This outcome perfectly reflects the First Fundamental Theorem of Welfare Economics: any market equilibrium (where prices clear the market) is Pareto optimal. No one can be made better off without making someone else worse off.
+\end{frame}
+
+
+% -------------------------------------------------------------------------
+% REFERENCES (MANUAL - NO .BIB FILE NEEDED)
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{\texorpdfstring{References}{References}}
+    \begin{thebibliography}{9}
+    
+        \bibitem{easley2010networks}
+        David Easley and Jon Kleinberg.
+        \newblock \textit{Networks, Crowds, and Markets: Reasoning about a Highly Connected World}.
+        \newblock Cambridge University Press, 2010.
+
+    \end{thebibliography}
+\end{frame}
+
+\end{document}
+
+

@@ -1,0 +1,207 @@
+\documentclass[aspectratio=169]{beamer}
+\beamertemplatenavigationsymbolsempty
+\usetheme{Boadilla}
+\usepackage{textpos} 
+\usepackage[]{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm,algpseudocode}
+\usepackage[export]{adjustbox}
+\usepackage{tikz}
+\usepackage[square,numbers]{natbib}
+\usepackage[byname]{smartref}
+\usetikzlibrary{positioning}
+\usetikzlibrary{arrows, shapes, decorations, automata, backgrounds, fit, petri, calc}
+
+\newcommand*{\logofont}{\fontfamily{phv}\selectfont}
+
+% -------------------------------------------------------------------------
+% COLOR SETTINGS: IIT Delhi Red
+% -------------------------------------------------------------------------
+\definecolor{iitdred}{RGB}{148,23,30} 
+
+\setbeamercolor{title in head/foot}{bg=white}
+\setbeamercolor{author in head/foot}{bg=white}
+\setbeamercolor{date in head/foot}{fg=iitdred}
+\setbeamercolor{date in head/foot}{bg=white}
+\setbeamercolor{title}{fg=iitdred}
+\setbeamerfont{title}{series=\bfseries}
+\setbeamercolor{frametitle}{fg=iitdred}
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamercolor{block title}{bg=iitdred!20,fg=black} 
+\setbeamercolor{item}{fg=iitdred}
+\setbeamercolor{caption name}{fg=iitdred!70!}
+
+% -------------------------------------------------------------------------
+% LOGO SETTINGS
+% -------------------------------------------------------------------------
+\logo{\includegraphics[height=0.8cm]{IITDlogo.png}\vspace*{-.035\paperheight}\hspace*{.001\paperwidth}}
+
+% -------------------------------------------------------------------------
+% META-DATA
+% -------------------------------------------------------------------------
+\title[Reading Assignment 1]{Reading Assignment 1: Section 3.1}
+\subtitle{Triadic Closure}
+
+\author[Vikash Meena]{
+    \texorpdfstring{\textbf{Submitted by:} Vikash Meena (2022ME22126) \\}{Submitted by: Vikash Meena (2022ME22126)}
+    \vspace{0.2cm}
+    \textbf{Submitted to:} Prof. Shauriya Shriyam }
+
+\institute[]{
+    Department of Mechanical Engineering \\
+    Indian Institute of Technology Delhi \\
+    \vspace{0.2cm}
+    \textbf{Course Code:} MCL763: Network Models for Public Systems
+}
+\date{January 19, 2026}
+
+\begin{document}
+
+% -------------------------------------------------------------------------
+% TITLE PAGE
+% -------------------------------------------------------------------------
+{
+\setbeamertemplate{logo}{} 
+\begin{frame}
+    \titlepage
+    \begin{textblock*}{3cm}(0.5cm,-7.6cm)
+        \includegraphics[width=2.5cm]{IITDlogo.png}
+    \end{textblock*}
+    
+\end{frame}
+}
+
+% -------------------------------------------------------------------------
+% SLIDE 1: Context 
+% -------------------------------------------------------------------------
+\begin{frame}{Static vs. Evolving Networks}
+    \begin{block}{From Snapshots to Evolution}
+        \begin{itemize}
+           
+            \item Traditional network analysis often treats networks largely as static structures. We take a snapshot of the nodes and edges at a particular moment in time, and then we ask about paths, components, distances, and so forth.
+            \item While this style of analysis forms the basic foundation for thinking about networks—and indeed, many data sets are inherently static, offering us only a single snapshot of a network—it is also useful to think about how a network evolves over time.
+            
+            \vspace{0.2cm}
+            
+            \item \textbf{Note:} Static analysis asks "What does the network look like?", whereas evolutionary analysis asks "How did it get here?" In public systems, understanding the \textit{process} (e.g., how a rumor spreads or how alliances form) is often more valuable than just seeing the final result.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 2: Mechanisms
+% -------------------------------------------------------------------------
+\begin{frame}{Mechanisms of Evolution}
+    In particular, what are the mechanisms by which nodes arrive and depart and by which edges form and vanish? The precise answer varies depending on the type of network being considered, but one of the most basic principles is the following:
+    
+    \vspace{0.3cm}
+    \begin{block}{The Principle}
+    \textit{"If two people in a social network have a friend in common, then there is an increased likelihood that they will become friends themselves at some point in the future \cite{rapoport1953spread}."}
+    \end{block}
+    
+    \vspace{0.3cm}
+   
+    \textbf{Note:} This is not just random chance. Sociologists argue three main reasons for this:
+    \begin{enumerate}
+        \item \textbf{Opportunity:} The common friend A brings B and C together (e.g., at a party).
+        \item \textbf{Trust:} B and C trust A's judgment, so they trust each other.
+        \item \textbf{Incentive:} It is stressful for A to have two friends who don't know each other (latent conflict), so A actively tries to connect them.
+    \end{enumerate}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 3: Triadic Closure Definition
+% -------------------------------------------------------------------------
+\begin{frame}{Defining Triadic Closure}
+    \begin{itemize}
+        \item We refer to this principle as \textbf{triadic closure}.
+        \item If nodes B and C have a friend A in common, then the formation of an edge between B and C produces a situation in which all three nodes A, B, and C have edges connecting each other.
+        \item This structure is referred to as a \textbf{triangle} in the network.
+        \item The term “triadic closure” comes from the fact that the B-C edge has the effect of “closing” the third side of this triangle.
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    
+    \textbf{Note:} In graph theory terms, we say that an "open triad" (edges A-B and A-C exist) has a high probability of becoming a "closed triad" (triangle A-B-C).
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 4: Visualizing Triadic Closure (Figure 3.1)
+% -------------------------------------------------------------------------
+\begin{frame}{Visualizing Triadic Closure}
+    The figure below illustrates the principle. Notice how the "open" wedge centered at A becomes a "closed" triangle.
+
+    \vspace{0.3cm}
+    \begin{figure}
+        \centering       
+        \includegraphics[width=0.55\textwidth]{Figure_3.1.png}
+        \caption{The formation of the edge between B and C illustrates the effects of triadic closure, since they have a common neighbor, A. Parts (a) and (b) illustrate the network before and after the B-C edge forms \cite{easley2010networks}.}
+    \end{figure}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 5: Observing Changes Over Time
+% -------------------------------------------------------------------------
+\begin{frame}{Observing Network Snapshots}
+    \begin{itemize}
+        \item If we observe snapshots of a social network at two distinct points in time, then in the later snapshot we generally find a significant number of new edges that have formed through this triangle-closing operation.
+        \item These edges form between two people who had a common neighbor in the earlier snapshot.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \textbf{Note:} Empirical studies on large datasets (like email logs or mobile call records) confirm this. The probability of a new link forming increases significantly as the number of common neighbors increases.
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 6: Network Evolution Example (Figure 3.2)
+% -------------------------------------------------------------------------
+\begin{frame}{Evolution Example}
+    \begin{columns}
+        \begin{column}{0.4\textwidth}
+            \begin{itemize}
+                \item Figure 3.2 shows the new edges we might see from watching the network in Figure 3.1 over a longer time span.
+                \item It illustrates the network (a) before and (b) after new edges form.
+                \item Note how multiple edges form through triadic closure, while others (such as the D-G edge) may form even though the two endpoints have no neighbors in common.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{Figure_3.2.png}
+            \captionof{figure}{Network evolution. Darker lines in (b) represent new edges \cite{easley2010networks}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% SLIDE 7: The Clustering Coefficient
+% -------------------------------------------------------------------------
+\begin{frame}{The Clustering Coefficient}
+    \begin{block}{Measuring Local Structure}
+        \begin{itemize}
+            \item The basic role of triadic closure in social networks has motivated the formulation of simple social network measures to capture its prevalence.
+            \item One of these measures is the \textbf{clustering coefficient} \cite{newman2003structure, watts1998collective}.
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{Impact on Mental Health}
+        \begin{itemize}
+            \item Research indicates that those with a low clustering coefficient in their network of friends are significantly more likely to contemplate suicide than those whose clustering coefficient is high.
+        \end{itemize}
+        
+        \vspace{0.0002cm}
+        \textbf{Note:} A high clustering coefficient suggests a "dense" local neighborhood where your friends are also friends with each other. This creates a safety net. A low coefficient suggests a "star" structure where you are the only connection between your friends, potentially leading to isolation or lack of community support.
+    \end{block}
+\end{frame}
+
+% -------------------------------------------------------------------------
+% REFERENCES
+% -------------------------------------------------------------------------
+\begin{frame}[t,allowframebreaks]{References}
+    \bibliographystyle{unsrtnat}
+    \bibliography{ref}
+\end{frame}
+
+\end{document}
